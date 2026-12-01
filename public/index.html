@@ -1,0 +1,108 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Peliculero | ¿Qué vemos hoy?</title>
+
+    <link rel="stylesheet" href="/css/styles.css">
+    <script src="/js/main.js" defer></script>
+</head>
+
+<body>
+
+    <header class="header">
+        <nav class="navbar">
+            <a href="/" class="logo">peliculero<span>.</span></a>
+        </nav>
+    </header>
+
+    <main class="container">
+
+        <section class="hero">
+            <p class="eyebrow">EL ARTE DE ELEGIR UNA PELÍCULA</p>
+            <h1>¿Qué vemos hoy?</h1>
+            <p class="subtitle">
+                Vos elegís los filtros. Nosotros, la película.
+            </p>
+        </section>
+
+        <section class="recommendation">
+            <form id="recommendation-form">
+
+                <div class="filters">
+
+                    <div class="filter">
+                        <label for="genre">Género</label>
+                        <select id="genre" name="genre">
+                            <option value="">Cualquiera</option>
+                            <option value="28">Acción</option>
+                            <option value="35">Comedia</option>
+                            <option value="18">Drama</option>
+                            <option value="10749">Romance</option>
+                            <option value="53">Suspenso</option>
+                            <option value="27">Terror</option>
+                            <option value="878">Ciencia ficción</option>
+                        </select>
+                    </div>
+
+                    <div class="filter">
+                        <label for="decade">Década</label>
+                        <select id="decade" name="decade">
+                            <option value="">Cualquiera</option>
+                            <option value="1960">1960s</option>
+                            <option value="1970">1970s</option>
+                            <option value="1980">1980s</option>
+                            <option value="1990">1990s</option>
+                            <option value="2000">2000s</option>
+                            <option value="2010">2010s</option>
+                            <option value="2020">2020s</option>
+                        </select>
+                    </div>
+
+                    <div class="filter">
+                        <label for="duration">Duración</label>
+                        <select id="duration" name="duration">
+                            <option value="">Cualquiera</option>
+                            <option value="short">Menos de 90 min</option>
+                            <option value="medium">90 - 120 min</option>
+                            <option value="long">Más de 120 min</option>
+                        </select>
+                    </div>
+
+                    <div class="filter">
+                        <label for="rating">Calificación mínima</label>
+                        <select id="rating" name="rating">
+                            <option value="">Cualquiera</option>
+                            <option value="6">6+</option>
+                            <option value="7">7+</option>
+                            <option value="8">8+</option>
+                            <option value="9">9+</option>
+                        </select>
+                    </div>
+
+                </div>
+
+                <button type="submit" class="primary-button">
+                    Encontrar película
+                </button>
+
+            </form>
+
+            <div id="movie-result" class="movie-result"
+                 aria-live="polite">
+                <p>Tu próxima película te espera.</p>
+            </div>
+
+        </section>
+
+    </main>
+
+    <footer class="footer">
+        <p>Hecho en Argentina, para amantes del cine.</p>
+    </footer>
+
+</body>
+</html>
