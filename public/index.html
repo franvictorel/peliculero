@@ -30,68 +30,133 @@
         </section>
 
         <section class="recommendation">
-            <form id="recommendation-form">
 
-                <div class="filters">
+            <aside class="search-panel">
 
-                    <div class="filter">
-                        <label for="genre">Género</label>
-                        <select id="genre" name="genre">
-                            <option value="">Cualquiera</option>
-                            <option value="28">Acción</option>
-                            <option value="35">Comedia</option>
-                            <option value="18">Drama</option>
-                            <option value="10749">Romance</option>
-                            <option value="53">Suspenso</option>
-                            <option value="27">Terror</option>
-                            <option value="878">Ciencia ficción</option>
-                        </select>
-                    </div>
+                <h2 class="search-heading">Tu búsqueda</h2>
 
-                    <div class="filter">
-                        <label for="decade">Década</label>
-                        <select id="decade" name="decade">
-                            <option value="">Cualquiera</option>
-                            <option value="1960">1960s</option>
-                            <option value="1970">1970s</option>
-                            <option value="1980">1980s</option>
-                            <option value="1990">1990s</option>
-                            <option value="2000">2000s</option>
-                            <option value="2010">2010s</option>
-                            <option value="2020">2020s</option>
-                        </select>
-                    </div>
-
-                    <div class="filter">
-                        <label for="duration">Duración</label>
-                        <select id="duration" name="duration">
-                            <option value="">Cualquiera</option>
-                            <option value="short">Menos de 90 min</option>
-                            <option value="medium">90 - 120 min</option>
-                            <option value="long">Más de 120 min</option>
-                        </select>
-                    </div>
-
-                    <div class="filter">
-                        <label for="rating">Calificación mínima</label>
-                        <select id="rating" name="rating">
-                            <option value="">Cualquiera</option>
-                            <option value="6">6+</option>
-                            <option value="7">7+</option>
-                            <option value="8">8+</option>
-                            <option value="9">9+</option>
-                        </select>
-                    </div>
-
-                </div>
-
-                <button type="submit" class="primary-button">
-                    Encontrar película
+                <button type="button"
+                        id="toggle-filters"
+                        class="toggle-filters"
+                        aria-controls="recommendation-form"
+                        aria-expanded="true">
+                    Modificar filtros
                 </button>
 
-            </form>
+                <form id="recommendation-form">
 
-            <div id="movie-result" class="movie-result"
+                    <div class="filters">
+
+                        <div class="filter">
+                            <label for="genre">Género</label>
+                            <select id="genre" name="genre">
+                                <option value="">Cualquiera</option>
+                                <option value="28">Acción</option>
+                                <option value="35">Comedia</option>
+                                <option value="18">Drama</option>
+                                <option value="10749">Romance</option>
+                                <option value="53">Suspenso</option>
+                                <option value="27">Terror</option>
+                                <option value="878">Ciencia ficción</option>
+                            </select>
+                        </div>
+
+                        <div class="filter">
+                            <label for="decade">Década</label>
+                            <select id="decade" name="decade">
+                                <option value="">Cualquiera</option>
+                                <option value="1960">1960s</option>
+                                <option value="1970">1970s</option>
+                                <option value="1980">1980s</option>
+                                <option value="1990">1990s</option>
+                                <option value="2000">2000s</option>
+                                <option value="2010">2010s</option>
+                                <option value="2020">2020s</option>
+                            </select>
+                        </div>
+
+                        <div class="filter">
+                            <label for="duration">Duración</label>
+                            <select id="duration" name="duration">
+                                <option value="">Cualquiera</option>
+                                <option value="short">Menos de 90 min</option>
+                                <option value="medium">90 - 120 min</option>
+                                <option value="long">Más de 120 min</option>
+                            </select>
+                        </div>
+
+                        <div class="filter">
+                            <label for="rating">Calificación mínima (TMDB)</label>
+                            <select id="rating" name="rating">
+                                <option value="">Cualquiera</option>
+                                <option value="6">6+</option>
+                                <option value="7">7+</option>
+                                <option value="8">8+</option>
+                                <option value="9">9+</option>
+                            </select>
+                        </div>
+
+                    </div>
+
+                    <label class="niche-option">
+                    
+                        <span class="niche-icon" aria-hidden="true">✧</span>
+                    
+                        <span class="niche-content">
+                            <span class="niche-title">De nicho</span>
+                    
+                            <span class="niche-description">
+                                Descubrí joyas ocultas del cine.
+                            </span>
+                        </span>
+                    
+                        <input type="checkbox" id="niche" name="niche" value="true">
+                    
+                        <span class="niche-switch" aria-hidden="true"></span>
+                    
+                    </label>
+
+                    <button type="submit" class="primary-button">
+                        Encontrar película
+                    </button>
+
+                    <div class="surprise-wrapper">
+                    
+                        <div class="surprise-actions">
+                    
+                            <button type="button" id="surprise-button" class="surprise-button">
+                                ⤨ Sorprendeme
+                            </button>
+                    
+                            <button type="button" id="surprise-info-toggle" class="surprise-info-toggle"
+                                aria-label="Información sobre Sorprendeme" aria-expanded="false" aria-controls="surprise-info">
+                                <span aria-hidden="true">⌄</span>
+                            </button>
+                    
+                        </div>
+                    
+                        <div id="surprise-info" class="surprise-info" hidden>
+                    
+                            <strong>
+                                ¡Hasta 5 recomendaciones aleatorias!
+                            </strong>
+                    
+                            <p>
+                                Olvidate de los filtros y dejá que el azar
+                                elija tu próxima película. Puede ser una
+                                obra maestra o un completo desastre.
+                            </p>
+                    
+                        </div>
+                    
+                    </div>
+
+                </form>
+
+            </aside>
+
+            <div id="movie-result"
+                 class="movie-result"
                  aria-live="polite">
                 <p>Tu próxima película te espera.</p>
             </div>
@@ -102,7 +167,20 @@
 
     <footer class="footer">
         <p>Hecho en Argentina, para amantes del cine.</p>
+
+        <p>
+            Información cinematográfica proporcionada por
+            <a href="https://www.themoviedb.org/"
+               target="_blank"
+               rel="noopener noreferrer">TMDB</a>.
+        </p>
+
+        <p>
+            This product uses the TMDB API but is not
+            endorsed or certified by TMDB.
+        </p>
     </footer>
 
 </body>
 </html>
+

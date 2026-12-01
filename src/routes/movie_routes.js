@@ -6,4 +6,9 @@ const router = express.Router();
 
 router.get('/popular', movieController.getPopularMovies);
 
+router.get(
+    '/recommendations',
+    movieController.getRecommendations
+);
+
 module.exports = router;
