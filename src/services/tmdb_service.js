@@ -8,6 +8,7 @@ const MAX_CAST_MEMBERS = 5;
 const NICHE_MIN_VOTES = 10;
 const NICHE_MAX_VOTES = 500;
 const NICHE_MAX_POPULARITY = 10;
+const MIN_MOVIE_RUNTIME = 50;
 
 // Translate country codes into Spanish
 const countryNames = new Intl.DisplayNames(
@@ -62,6 +63,7 @@ async function getPopularMovies() {
 // DISCOVERY FILTERS
 // ========================================
 
+
 function buildFilters(filters, argentine = false) {
     const today = new Date().toISOString().slice(0, 10);
 
@@ -69,7 +71,8 @@ function buildFilters(filters, argentine = false) {
         include_adult: false,
         include_video: false,
         sort_by: 'popularity.desc',
-        'primary_release_date.lte': today
+        'primary_release_date.lte': today,
+        'with_runtime.gte': MIN_MOVIE_RUNTIME
     };
 
     if (argentine) {
@@ -77,6 +80,7 @@ function buildFilters(filters, argentine = false) {
     }
 
     // Surprise mode ignores regular filters
+    // but respects the minimum runtime
     if (filters.surprise) {
         return params;
     }
@@ -104,7 +108,7 @@ function buildFilters(filters, argentine = false) {
     }
 
     if (filters.duration === 'short') {
-        params['with_runtime.gte'] = 1;
+        params['with_runtime.gte'] = MIN_MOVIE_RUNTIME;
         params['with_runtime.lte'] = 89;
     }
 
@@ -290,9 +294,15 @@ async function getMovieDetails(id) {
     };
 }
 
+function isValidMovie(movie) {
+    return Number.isFinite(movie.runtime)
+        && movie.runtime >= MIN_MOVIE_RUNTIME;
+}
+
 // ========================================
 // RECOMMENDATION ENGINE
 // ========================================
+
 
 async function getRecommendations(filters = {}) {
     const [generalMovies, argentineMovies] =
@@ -301,57 +311,51 @@ async function getRecommendations(filters = {}) {
             discoverMovies(filters, true)
         ]);
 
-    const selected = [];
+    const recommendations = [];
+    const checkedIds = new Set();
 
-    const nationalMovie =
-        shuffleMovies(argentineMovies)[0];
+    async function addValidMovies(candidates, limit) {
+        for (const candidate of candidates) {
+            if (recommendations.length >= limit) {
+                break;
+            }
 
-    if (nationalMovie) {
-        selected.push(nationalMovie);
+            if (checkedIds.has(candidate.id)) {
+                continue;
+            }
+
+            checkedIds.add(candidate.id);
+
+            const movie = await getMovieDetails(candidate.id);
+
+            if (isValidMovie(movie)) {
+                recommendations.push(movie);
+            }
+        }
     }
 
-    const remaining = generalMovies.filter(movie =>
-        movie.id !== nationalMovie?.id
+    // Try to include an Argentine movie first
+    await addValidMovies(
+        shuffleMovies(argentineMovies),
+        1
     );
 
-    selected.push(
-        ...shuffleMovies(remaining).slice(
-            0,
-            MAX_RECOMMENDATIONS - selected.length
-        )
+    // Complete with general recommendations
+    await addValidMovies(
+        shuffleMovies(generalMovies),
+        MAX_RECOMMENDATIONS
     );
 
-    // Complete recommendations with Argentine candidates
-    // if there are not enough general movies
-    if (selected.length < MAX_RECOMMENDATIONS) {
-        const selectedIds = new Set(
-            selected.map(movie => movie.id)
-        );
-
-        const additionalMovies = argentineMovies.filter(
-            movie => !selectedIds.has(movie.id)
-        );
-
-        selected.push(
-            ...shuffleMovies(additionalMovies).slice(
-                0,
-                MAX_RECOMMENDATIONS - selected.length
-            )
-        );
-    }
-
-    const recommendations = await Promise.all(
-        shuffleMovies(selected).map(movie =>
-            getMovieDetails(movie.id)
-        )
+    // Complete with additional Argentine movies
+    await addValidMovies(
+        shuffleMovies(argentineMovies),
+        MAX_RECOMMENDATIONS
     );
 
     // Additional Argentine recommendation
     let argentineSuggestion = null;
 
-    if (
-        !recommendations.some(movie => movie.isArgentine)
-    ) {
+    if (!recommendations.some(movie => movie.isArgentine)) {
         const fallbackFilters = filters.surprise
             ? { surprise: true }
             : filters.niche
@@ -363,28 +367,28 @@ async function getRecommendations(filters = {}) {
             true
         );
 
-        const selectedIds = new Set(
-            recommendations.map(movie => movie.id)
-        );
+        for (const candidate of shuffleMovies(fallback)) {
+            if (checkedIds.has(candidate.id)) {
+                continue;
+            }
 
-        const availableMovies = fallback.filter(
-            movie => !selectedIds.has(movie.id)
-        );
+            checkedIds.add(candidate.id);
 
-        const randomMovie =
-            shuffleMovies(availableMovies)[0];
+            const movie = await getMovieDetails(candidate.id);
 
-        if (randomMovie) {
-            argentineSuggestion =
-                await getMovieDetails(randomMovie.id);
+            if (isValidMovie(movie) && movie.isArgentine) {
+                argentineSuggestion = movie;
+                break;
+            }
         }
     }
 
     return {
-        recommendations,
+        recommendations: shuffleMovies(recommendations),
         argentineSuggestion
     };
 }
+
 
 module.exports = {
     getPopularMovies,
