@@ -392,5 +392,6 @@ async function getRecommendations(filters = {}) {
 
 module.exports = {
     getPopularMovies,
-    getRecommendations
+    getRecommendations,
+    getMovieDetails
 };

@@ -435,6 +435,7 @@ function createMovieInfo(movie) {
         movie.overview || 'Sin sinopsis disponible.'
     ));
 
+
     return info;
 }
 
@@ -482,9 +483,16 @@ function renderRecommendations() {
         card.append(
             counter,
             carousel,
-            createIndicators(),
-            createMovieInfo(movie)
+            createIndicators()
         );
+
+        if (window.PeliculeroLibrary) {
+            card.appendChild(
+                window.PeliculeroLibrary.createActions(movie)
+            );
+        }
+
+        card.appendChild(createMovieInfo(movie));
 
         movieResult.appendChild(card);
     }
@@ -497,6 +505,7 @@ function renderRecommendations() {
 // ========================================
 // ARGENTINE SUGGESTION
 // ========================================
+
 
 function renderArgentineSuggestion() {
     const section = createElement(
@@ -527,12 +536,24 @@ function renderArgentineSuggestion() {
             'Una recomendación argentina adicional, ' +
             'que puede estar fuera de los filtros seleccionados.'
         ),
-        createPoster(argentineSuggestion),
+        createPoster(argentineSuggestion)
+    );
+
+    if (window.PeliculeroLibrary) {
+        section.appendChild(
+            window.PeliculeroLibrary.createActions(
+                argentineSuggestion
+            )
+        );
+    }
+
+    section.appendChild(
         createMovieInfo(argentineSuggestion)
     );
 
     movieResult.appendChild(section);
 }
+
 
 // ========================================
 // RESPONSIVE LAYOUT

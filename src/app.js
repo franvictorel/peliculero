@@ -14,9 +14,12 @@ const authRoutes = require('./routes/auth_routes');
 
 const cookieParser = require('cookie-parser');
 
+const libraryRoutes = require('./routes/library_routes');
+
 // Middlewares
 app.use(express.json());
 app.use(cookieParser());
+app.use('/api/library', libraryRoutes);
 app.use('/api/auth', authRoutes);
 app.use(express.static(path.join(__dirname, '../public')));
 
