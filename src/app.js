@@ -8,8 +8,16 @@ const movieRoutes = require('./routes/movie_routes');
 const app = express();
 const PORT = process.env.PORT || 3000;
 
+const { pool, testConnection } = require('./config/database');
+
+const authRoutes = require('./routes/auth_routes');
+
+const cookieParser = require('cookie-parser');
+
 // Middlewares
 app.use(express.json());
+app.use(cookieParser());
+app.use('/api/auth', authRoutes);
 app.use(express.static(path.join(__dirname, '../public')));
 
 // Movie routes
@@ -24,7 +32,45 @@ app.get('/api/health', (req, res) => {
     });
 });
 
-// Start server
-app.listen(PORT, () => {
-    console.log(`Peliculero running at http://localhost:${PORT}`);
+app.get('/api/health/database', async (req, res) => {
+    try {
+        await pool.query('SELECT 1');
+
+        res.status(200).json({
+            status: 'ok',
+            database: 'connected'
+        });
+
+    } catch (error) {
+        console.error('Database health check failed:', error.message);
+
+        res.status(503).json({
+            status: 'error',
+            database: 'disconnected'
+        });
+    }
 });
+
+// Start server
+async function startServer() {
+    try {
+
+        if (!process.env.JWT_SECRET) {
+            throw new Error('JWT_SECRET is not configured');
+        }
+
+        await testConnection();
+
+        app.listen(PORT, () => {
+            console.log(`Peliculero running on http://localhost:${PORT}`);
+        });
+
+    } catch (error) {
+        console.error('Error starting server:', error.message);
+        await pool.end();
+        process.exit(1);
+    }
+}
+
+startServer();
+
