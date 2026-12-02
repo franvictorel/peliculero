@@ -677,3 +677,30 @@
         padding: 10px 0;
     }
 }
+
+/* ========================================
+   MOVIE DETAIL LINKS
+======================================== */
+
+.library-poster-link {
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.library-title-link {
+    color: inherit;
+    text-decoration: none;
+
+    transition: color 0.2s;
+}
+
+.library-title-link:hover {
+    color: var(--accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .library-title-link {
+        transition: none;
+    }
+}

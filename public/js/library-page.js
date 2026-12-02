@@ -409,9 +409,18 @@
     function createPoster(movie) {
 
         const wrapper = createElement(
-            'div',
-            'library-poster-wrapper'
+            'a',
+            'library-poster-wrapper library-poster-link'
         );
+
+        wrapper.href = `/movie.html?id=${movie.tmdb_id}`;
+
+        wrapper.setAttribute(
+            'aria-label',
+            `Ver detalles de ${movie.title}`
+        );
+
+        wrapper.title = `Ver detalles de ${movie.title}`;
 
         function showPlaceholder() {
 
@@ -695,9 +704,18 @@
 
         const title = createElement(
             'h3',
-            'library-card-title',
+            'library-card-title'
+        );
+
+        const titleLink = createElement(
+            'a',
+            'library-title-link',
             movie.title
         );
+
+        titleLink.href = `/movie.html?id=${movie.tmdb_id}`;
+
+        title.appendChild(titleLink);
 
         const year = createElement(
             'p',

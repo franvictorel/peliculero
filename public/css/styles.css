@@ -990,3 +990,40 @@ select {
 .national-heading .country-flag {
     width: 24px;
 }
+
+/* ========================================
+   MOVIE DETAIL LINKS
+======================================== */
+
+.movie-poster-link {
+    text-decoration: none;
+    cursor: pointer;
+
+    transition:
+        border-color 0.2s,
+        box-shadow 0.2s;
+}
+
+.movie-poster-link:hover {
+    border-color: var(--accent);
+    box-shadow: 0 8px 28px rgba(197, 161, 106, 0.15);
+}
+
+.movie-title-link {
+    color: inherit;
+    text-decoration: none;
+
+    transition: color 0.2s;
+}
+
+.movie-title-link:hover {
+    color: var(--accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .movie-poster-link,
+    .movie-title-link {
+        transition: none;
+    }
+}

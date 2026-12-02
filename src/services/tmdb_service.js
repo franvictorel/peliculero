@@ -60,6 +60,48 @@ async function getPopularMovies() {
 }
 
 // ========================================
+// SEARCH MOVIES
+// ========================================
+
+async function searchMovies(query, page = 1) {
+
+    const data = await request('/search/movie', {
+        query,
+        page,
+        include_adult: false
+    });
+
+    const movies = (data.results || []).map(movie => ({
+        id: movie.id,
+
+        title: movie.title,
+
+        originalTitle: movie.original_title,
+
+        overview: movie.overview,
+
+        year: movie.release_date?.slice(0, 4) || null,
+
+        rating: movie.vote_average,
+
+        voteCount: movie.vote_count,
+
+        genreIds: movie.genre_ids || [],
+
+        poster: movie.poster_path
+            ? `${IMAGE_URL}${movie.poster_path}`
+            : null
+    }));
+
+    return {
+        movies,
+        page: data.page,
+        totalPages: Math.min(data.total_pages, 500),
+        totalResults: data.total_results
+    };
+}
+
+// ========================================
 // DISCOVERY FILTERS
 // ========================================
 
@@ -393,5 +435,6 @@ async function getRecommendations(filters = {}) {
 module.exports = {
     getPopularMovies,
     getRecommendations,
-    getMovieDetails
+    getMovieDetails,
+    searchMovies
 };

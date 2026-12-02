@@ -201,13 +201,25 @@ function createArrow(direction) {
 // ========================================
 
 function createPoster(movie) {
+
     const container = createElement(
-        'div',
-        'poster-container'
+        'a',
+        'poster-container movie-poster-link'
     );
 
+    container.href = `/movie.html?id=${movie.id}`;
+
+    container.setAttribute(
+        'aria-label',
+        `Ver detalles de ${movie.title}`
+    );
+
+    container.title = `Ver detalles de ${movie.title}`;
+
     if (!movie.poster) {
+
         container.textContent = 'Sin póster disponible';
+
         return container;
     }
 
@@ -216,12 +228,14 @@ function createPoster(movie) {
         'movie-poster'
     );
 
-    poster.src = movie.poster;
     poster.alt = `Póster de ${movie.title}`;
 
     poster.addEventListener('error', () => {
+
         container.textContent = 'Sin póster disponible';
     });
+
+    poster.src = movie.poster;
 
     container.appendChild(poster);
 
@@ -346,11 +360,22 @@ function createMovieInfo(movie) {
     );
 
     // Main title
-    info.appendChild(createElement(
+    const title = createElement(
         'h2',
-        'movie-title',
+        'movie-title'
+    );
+
+    const titleLink = createElement(
+        'a',
+        'movie-title-link',
         movie.title
-    ));
+    );
+
+    titleLink.href = `/movie.html?id=${movie.id}`;
+
+    title.appendChild(titleLink);
+
+    info.appendChild(title);
 
     // Original title
     if (

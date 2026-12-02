@@ -10,9 +10,11 @@
     <link rel="stylesheet" href="/css/styles.css">
     <link rel="stylesheet" href="/css/auth.css">
     <link rel="stylesheet" href="/css/library-page.css">
-
+    <link rel="stylesheet" href="/css/movie-search.css">
+    
     <script src="/js/auth.js" defer></script>
     <script src="/js/library-page.js" defer></script>
+    <script src="/js/movie-search.js" defer></script>
 </head>
 
 <body>
@@ -23,6 +25,32 @@
         <nav class="navbar">
 
             <a href="/" class="logo">peliculero<span>.</span></a>
+
+            <div class="global-search" id="global-search">
+            
+                <form id="global-search-form" class="global-search-form" role="search">
+            
+                    <svg class="global-search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="1.8" aria-hidden="true">
+            
+                        <circle cx="11" cy="11" r="7"></circle>
+                        <path d="m16 16 5 5"></path>
+            
+                    </svg>
+            
+                    <input type="search" id="global-search-input" placeholder="Buscar películas..." aria-label="Buscar películas"
+                        aria-controls="global-search-results" aria-expanded="false" maxlength="150" autocomplete="off">
+            
+                    <button type="button" id="global-search-clear" class="global-search-clear" aria-label="Limpiar búsqueda" hidden>
+                        ×
+                    </button>
+            
+                </form>
+            
+                <div id="global-search-results" class="global-search-results" aria-live="polite" hidden>
+                </div>
+            
+            </div>
 
             <div id="auth-navigation" class="auth-navigation">
 

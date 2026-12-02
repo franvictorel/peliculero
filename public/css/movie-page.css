@@ -1,0 +1,384 @@
+/* ========================================
+   MOVIE DETAILS PAGE
+======================================== */
+
+.movie-page {
+    width: 100%;
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 40px 32px 64px;
+    flex: 1;
+}
+
+.movie-page [hidden] {
+    display: none !important;
+}
+
+.movie-back-link {
+    display: inline-block;
+    margin-bottom: 36px;
+    color: var(--muted);
+    font-size: 13px;
+    text-decoration: none;
+}
+
+.movie-back-link:hover {
+    color: var(--accent);
+}
+
+.movie-details-layout {
+    display: grid;
+    grid-template-columns: 300px minmax(0, 1fr);
+    align-items: start;
+    gap: 56px;
+}
+
+
+/* ========================================
+   POSTER AND PERSONAL LIBRARY
+======================================== */
+
+.movie-page-sidebar {
+    min-width: 0;
+}
+
+.movie-page-poster {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 100%;
+    aspect-ratio: 2 / 3;
+
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+
+    overflow: hidden;
+
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+}
+
+.movie-page-poster img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.movie-page-poster-placeholder {
+    padding: 24px;
+    color: var(--muted);
+    font-size: 13px;
+    text-align: center;
+}
+
+#movie-page-library .movie-library {
+    position: static;
+    width: 100%;
+    max-width: none;
+    margin: 24px 0 0;
+    padding: 20px 16px;
+}
+
+#movie-page-library .library-actions {
+    grid-template-columns: 1fr;
+}
+
+#movie-page-library .rating-stars {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+
+/* ========================================
+   MOVIE INFORMATION
+======================================== */
+
+.movie-page-information {
+    min-width: 0;
+    padding-top: 8px;
+}
+
+.movie-page-genres {
+    margin-bottom: 16px;
+
+    color: var(--accent);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 2px;
+    line-height: 1.7;
+    text-transform: uppercase;
+}
+
+.movie-page-information h1 {
+    margin-bottom: 12px;
+
+    font-family: Georgia, serif;
+    font-size: clamp(36px, 5vw, 64px);
+    font-weight: 500;
+    line-height: 1.1;
+
+    overflow-wrap: anywhere;
+}
+
+.movie-page-original-title {
+    margin-bottom: 18px;
+    color: var(--muted);
+    font-family: Georgia, serif;
+    font-size: 18px;
+    font-style: italic;
+}
+
+.movie-page-metadata {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+
+    margin-top: 20px;
+
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.movie-page-meta-separator {
+    color: var(--accent);
+}
+
+
+/* ========================================
+   TMDB RATING
+======================================== */
+
+.movie-page-rating {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+
+    margin-top: 28px;
+    padding-bottom: 28px;
+
+    border-bottom: 1px solid var(--border);
+}
+
+.movie-page-rating-value {
+    color: var(--accent);
+    font-family: Georgia, serif;
+    font-size: 34px;
+}
+
+.movie-page-rating-info {
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.movie-page-national {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+
+    margin-top: 24px;
+    padding: 8px 12px;
+
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+
+    color: var(--text);
+    font-size: 12px;
+}
+
+
+/* ========================================
+   CREDITS AND OVERVIEW
+======================================== */
+
+.movie-page-credits {
+    display: grid;
+    gap: 24px;
+
+    padding: 28px 0;
+
+    border-bottom: 1px solid var(--border);
+}
+
+.movie-page-credit h2 {
+    margin-bottom: 9px;
+
+    color: var(--accent);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+}
+
+.movie-page-credit p {
+    color: var(--text);
+    font-size: 15px;
+    line-height: 1.8;
+}
+
+.movie-page-overview {
+    padding-top: 28px;
+}
+
+.movie-page-overview h2 {
+    margin-bottom: 16px;
+
+    font-family: Georgia, serif;
+    font-size: 27px;
+    font-weight: 500;
+}
+
+.movie-page-overview p {
+    color: var(--muted);
+    font-size: 16px;
+    line-height: 1.9;
+    white-space: pre-line;
+}
+
+
+/* ========================================
+   LOADING AND ERROR STATES
+======================================== */
+
+.movie-page-loading,
+.movie-page-error {
+    padding: 100px 20px;
+    text-align: center;
+}
+
+.movie-page-loading p,
+.movie-page-error p {
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+.movie-page-spinner {
+    display: block;
+    width: 32px;
+    height: 32px;
+
+    margin: 0 auto 20px;
+
+    border: 2px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+
+    animation: movie-page-spin 0.8s linear infinite;
+}
+
+@keyframes movie-page-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.movie-page-error-icon {
+    display: block;
+    margin-bottom: 20px;
+    color: var(--accent);
+    font-size: 48px;
+}
+
+.movie-page-error h2 {
+    margin-bottom: 16px;
+    font-family: Georgia, serif;
+    font-size: 28px;
+    font-weight: 500;
+}
+
+.movie-page-retry {
+    margin-top: 24px;
+    padding: 12px 22px;
+
+    background: transparent;
+    color: var(--accent);
+
+    border: 1px solid var(--accent);
+    border-radius: 6px;
+
+    font-family: inherit;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.movie-page-retry:hover {
+    background-color: rgba(197, 161, 106, 0.08);
+}
+
+.movie-page-home-link {
+    display: block;
+    margin-top: 24px;
+    color: var(--muted);
+    font-size: 13px;
+    text-decoration: none;
+}
+
+.movie-page-home-link:hover {
+    color: var(--accent);
+}
+
+
+/* ========================================
+   RESPONSIVE
+======================================== */
+
+@media (max-width: 900px) {
+
+    .movie-details-layout {
+        grid-template-columns: 240px minmax(0, 1fr);
+        gap: 32px;
+    }
+}
+
+@media (max-width: 700px) {
+
+    .movie-page {
+        padding: 28px 20px 48px;
+    }
+
+    .movie-details-layout {
+        grid-template-columns: 1fr;
+        gap: 32px;
+    }
+
+    .movie-page-sidebar {
+        width: 100%;
+        max-width: 320px;
+        margin: 0 auto;
+    }
+
+    .movie-page-poster {
+        max-width: 240px;
+        margin: 0 auto;
+    }
+
+    .movie-page-information {
+        padding-top: 0;
+    }
+
+    .movie-page-information h1 {
+        font-size: 38px;
+    }
+
+    .movie-page-overview p {
+        font-size: 15px;
+    }
+
+    .movie-back-link {
+        margin-bottom: 24px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .movie-page-spinner {
+        animation: none;
+    }
+}
