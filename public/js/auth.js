@@ -580,7 +580,18 @@
         }
     };
 
+    // Personal library navigation
 
+    document.querySelectorAll('[data-library-link]').forEach(button => {
+
+        button.addEventListener('click', () => {
+
+            const status = button.dataset.libraryLink;
+
+            window.location.href = `/library.html?status=${status}`;
+        });
+    });
+    
     // =========================
     // INITIALIZATION
     // =========================

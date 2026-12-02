@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Mi biblioteca | Peliculero</title>
+
+    <link rel="stylesheet" href="/css/styles.css">
+    <link rel="stylesheet" href="/css/auth.css">
+    <link rel="stylesheet" href="/css/library-page.css">
+
+    <script src="/js/auth.js" defer></script>
+    <script src="/js/library-page.js" defer></script>
+</head>
+
+<body>
+
+    <!-- HEADER -->
+
+    <header class="header">
+        <nav class="navbar">
+
+            <a href="/" class="logo">peliculero<span>.</span></a>
+
+            <div id="auth-navigation" class="auth-navigation">
+
+                <div id="guest-navigation" class="guest-navigation" hidden>
+
+                    <button type="button" id="open-login" class="nav-login">
+                        Iniciar sesión
+                    </button>
+
+                    <button type="button" id="open-register" class="nav-register">
+                        Registrarse
+                    </button>
+
+                </div>
+
+                <div id="user-navigation" class="user-navigation" hidden>
+
+                    <button type="button" id="user-menu-toggle" class="user-menu-toggle" aria-expanded="false"
+                        aria-controls="user-menu">
+
+                        <span id="user-avatar" class="user-avatar"></span>
+                        <span id="nav-username"></span>
+                        <span class="user-chevron" aria-hidden="true">⌄</span>
+
+                    </button>
+
+                    <div id="user-menu" class="user-menu" hidden>
+
+                        <div class="user-menu-heading">
+                            <strong id="menu-username"></strong>
+                            <span id="menu-email"></span>
+                        </div>
+
+                        <button type="button" disabled>
+                            Mi perfil
+                        </button>
+
+                        <button type="button" data-library-link="watchlist">
+                            Mi watchlist
+                        </button>
+
+                        <button type="button" data-library-link="watched">
+                            Películas vistas
+                        </button>
+
+                        <button type="button" disabled>
+                            Comunidad
+                        </button>
+
+                        <div class="user-menu-divider"></div>
+
+                        <button type="button" id="logout-button" class="logout-button">
+                            Cerrar sesión
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </nav>
+    </header>
+
+    <!-- LIBRARY PAGE -->
+
+    <main class="library-page">
+
+        <section class="library-page-header">
+
+            <a href="/" class="back-home">
+                ← Volver a las recomendaciones
+            </a>
+
+            <p class="eyebrow">TU HISTORIA CON EL CINE</p>
+
+            <h1>Mi biblioteca<span>.</span></h1>
+
+            <p class="library-page-subtitle">
+                Las películas que querés ver y las que ya forman
+                parte de tu historia.
+            </p>
+
+        </section>
+
+        <!-- SESSION REQUIRED -->
+
+        <section id="library-guest" class="library-guest" hidden>
+
+            <span class="library-empty-icon" aria-hidden="true">✧</span>
+
+            <h2>Tu historia empieza acá.</h2>
+
+            <p>
+                Iniciá sesión para guardar películas,
+                registrar las que viste y crear tu propia
+                colección cinematográfica.
+            </p>
+
+            <button type="button" id="library-login" class="primary-button">
+                Iniciar sesión
+            </button>
+
+            <button type="button" id="library-register" class="library-secondary-button">
+                Crear una cuenta
+            </button>
+
+        </section>
+
+        <!-- PERSONAL LIBRARY -->
+
+        <section id="library-content" hidden>
+
+            <!-- NAVIGATION TABS -->
+
+            <nav class="library-tabs" aria-label="Secciones de mi biblioteca">
+
+                <button type="button" id="watchlist-tab" class="library-tab active" data-status="watchlist"
+                    aria-pressed="true">
+
+                    Watchlist
+
+                    <span id="watchlist-count" class="tab-count">0</span>
+
+                </button>
+
+                <button type="button" id="watched-tab" class="library-tab" data-status="watched" aria-pressed="false">
+
+                    Películas vistas
+
+                    <span id="watched-count" class="tab-count">0</span>
+
+                </button>
+
+            </nav>
+
+            <!-- SEARCH AND SORT -->
+
+            <div class="library-toolbar">
+
+                <p id="library-movie-count" class="library-movie-count" aria-live="polite">
+                    0 películas
+                </p>
+
+                <div class="library-controls">
+
+                    <div class="library-search-wrapper">
+
+                        <label for="library-search" class="visually-hidden">
+                            Buscar en mi biblioteca
+                        </label>
+
+                        <input type="search" id="library-search" class="library-search" placeholder="Buscar película..."
+                            autocomplete="off">
+
+                    </div>
+
+                    <div class="library-sort-wrapper">
+
+                        <label for="library-sort" class="visually-hidden">
+                            Ordenar películas
+                        </label>
+
+                        <select id="library-sort" class="library-sort">
+
+                            <option value="recent">
+                                Agregadas recientemente
+                            </option>
+
+                            <option value="oldest">
+                                Agregadas primero
+                            </option>
+
+                            <option value="title-asc">
+                                Título: A - Z
+                            </option>
+
+                            <option value="title-desc">
+                                Título: Z - A
+                            </option>
+
+                            <option value="year-desc">
+                                Año: más recientes
+                            </option>
+
+                            <option value="year-asc">
+                                Año: más antiguas
+                            </option>
+
+                            <option value="rating-desc" data-watched-only hidden disabled>
+                                Mayor calificación
+                            </option>
+
+                            <option value="rating-asc" data-watched-only hidden disabled>
+                                Menor calificación
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- MOVIE GRID -->
+
+            <div id="library-grid" class="library-grid" aria-label="Películas de mi biblioteca">
+            </div>
+
+            <!-- EMPTY STATE -->
+
+            <section id="library-empty" class="library-empty" hidden>
+
+                <span class="library-empty-icon" aria-hidden="true">✧</span>
+
+                <h2 id="library-empty-title">
+                    Todavía no hay películas.
+                </h2>
+
+                <p id="library-empty-description">
+                    Descubrí nuevas películas y agregalas
+                    a tu biblioteca.
+                </p>
+
+                <a href="/" id="library-discover-link" class="library-discover-link">
+                    Descubrir películas →
+                </a>
+
+            </section>
+
+        </section>
+
+        <!-- LOADING STATE -->
+
+        <div id="library-loading" class="library-loading" role="status">
+
+            <span class="library-spinner" aria-hidden="true"></span>
+
+            <p>Cargando tu biblioteca...</p>
+
+        </div>
+
+        <!-- ERROR STATE -->
+
+        <section id="library-error" class="library-page-error" role="alert" hidden>
+
+            <h2>Algo salió mal.</h2>
+
+            <p id="library-error-message">
+                No pudimos cargar tu biblioteca.
+            </p>
+
+            <button type="button" id="library-retry" class="library-secondary-button">
+                Intentar nuevamente
+            </button>
+
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+
+    <footer class="footer">
+
+        <p>Hecho en Argentina, para amantes del cine.</p>
+
+        <p>
+            Información cinematográfica proporcionada por
+            <a href="https://www.themoviedb.org/" target="_blank" rel="noopener noreferrer">TMDB</a>.
+        </p>
+
+        <p>
+            This product uses the TMDB API but is not
+            endorsed or certified by TMDB.
+        </p>
+
+    </footer>
+
+    <!-- AUTHENTICATION MODAL -->
+
+    <dialog id="auth-modal" class="auth-modal" aria-labelledby="auth-title">
+
+        <div class="auth-modal-content">
+
+            <button type="button" id="close-auth-modal" class="close-auth-modal" aria-label="Cerrar ventana">
+                ×
+            </button>
+
+            <div class="auth-brand">
+                peliculero<span>.</span>
+            </div>
+
+            <h2 id="auth-title">Volvé a tu cine.</h2>
+
+            <p id="auth-subtitle" class="auth-subtitle">
+                Tu próxima película te está esperando.
+            </p>
+
+            <form id="auth-form">
+
+                <div id="username-field" class="auth-field" hidden>
+
+                    <label for="auth-username">
+                        Nombre de usuario
+                    </label>
+
+                    <input type="text" id="auth-username" name="username" placeholder="cinefilo" minlength="3"
+                        maxlength="30" pattern="[a-zA-Z0-9_]{3,30}" autocomplete="username" disabled>
+
+                </div>
+
+                <div class="auth-field">
+
+                    <label for="auth-email">
+                        Correo electrónico
+                    </label>
+
+                    <input type="email" id="auth-email" name="email" placeholder="tu@email.com" maxlength="254"
+                        autocomplete="email" required>
+
+                </div>
+
+                <div class="auth-field">
+
+                    <label for="auth-password">
+                        Contraseña
+                    </label>
+
+                    <div class="password-wrapper">
+
+                        <input type="password" id="auth-password" name="password" placeholder="Tu contraseña"
+                            autocomplete="current-password" required>
+
+                        <button type="button" id="toggle-password" class="toggle-password" aria-pressed="false">
+                            Ver
+                        </button>
+
+                    </div>
+
+                    <small id="password-hint" class="password-hint" hidden>
+                        Al menos 8 caracteres.
+                    </small>
+
+                </div>
+
+                <p id="auth-message" class="auth-message" role="status" aria-live="polite" hidden>
+                </p>
+
+                <button type="submit" id="auth-submit" class="auth-submit">
+                    Iniciar sesión
+                </button>
+
+            </form>
+
+            <div class="auth-switch">
+
+                <span id="auth-switch-text">
+                    ¿Todavía no tenés cuenta?
+                </span>
+
+                <button type="button" id="auth-switch-button">
+                    Registrate
+                </button>
+
+            </div>
+
+        </div>
+
+    </dialog>
+
+</body>
+
+</html>
