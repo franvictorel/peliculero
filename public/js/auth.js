@@ -591,7 +591,27 @@
             window.location.href = `/library.html?status=${status}`;
         });
     });
-    
+
+    // Personal profile navigation
+
+    document.querySelectorAll('[data-profile-link]').forEach(button => {
+
+        button.addEventListener('click', () => {
+
+            if (!currentUser) {
+                openAuthModal('login');
+                return;
+            }
+
+            const username = encodeURIComponent(
+                currentUser.username
+            );
+
+            window.location.href =
+                `/profile.html?username=${username}`;
+        });
+    });
+
     // =========================
     // INITIALIZATION
     // =========================

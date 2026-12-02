@@ -16,12 +16,15 @@ const cookieParser = require('cookie-parser');
 
 const libraryRoutes = require('./routes/library_routes');
 
+const profileRoutes = require('./routes/profile_routes');
+
 // Middlewares
 app.use(express.json());
 app.use(cookieParser());
 app.use('/api/library', libraryRoutes);
 app.use('/api/auth', authRoutes);
 app.use(express.static(path.join(__dirname, '../public')));
+app.use('/api/profiles', profileRoutes);
 
 // Movie routes
 app.use('/api/movies', movieRoutes);
