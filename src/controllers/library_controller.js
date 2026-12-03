@@ -1,6 +1,10 @@
 
 const libraryRepository = require('../repositories/library_repository');
 const tmdbService = require('../services/tmdb_service');
+const metadataService = require('../services/metadata_service');
+const recommendationCache = require(
+    '../services/recommendation_cache_service'
+);
 
 const VALID_STATUSES = ['watchlist', 'watched'];
 
@@ -77,6 +81,10 @@ async function saveMovie(req, res) {
             status,
             rating
         );
+
+        await metadataService.synchronizeMovieSafely(movie);
+
+        recommendationCache.invalidate(userId);
 
         return res.status(200).json({
             message: 'Película guardada correctamente.',
@@ -190,6 +198,8 @@ async function removeRating(req, res) {
             });
         }
 
+        recommendationCache.invalidate(userId);
+
         return res.status(200).json({
             message: 'Calificación eliminada correctamente.'
         });
@@ -228,6 +238,8 @@ async function removeMovie(req, res) {
                 message: 'La película no está en tu biblioteca.'
             });
         }
+
+        recommendationCache.invalidate(userId);
 
         return res.status(200).json({
             message: 'Película eliminada de tu biblioteca.'

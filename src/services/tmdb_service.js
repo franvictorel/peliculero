@@ -271,10 +271,48 @@ function shuffleMovies(movies) {
 // MOVIE DETAILS AND CREDITS
 // ========================================
 
+function extractMetadata(movie) {
+    if (!Array.isArray(movie.genres) ||
+        !Array.isArray(movie.credits?.cast) ||
+        !Array.isArray(movie.credits?.crew)) {
+        throw new Error('TMDB devolvió metadatos incompletos.');
+    }
+
+    const valid = item => Number.isInteger(item.id)
+        && item.id > 0 && item.id <= 4294967295
+        && typeof item.name === 'string' && item.name.trim();
+
+    const genres = [...new Map(movie.genres.filter(valid)
+        .map(genre => [genre.id, { id: genre.id, name: genre.name }])).values()];
+
+    const actors = new Map();
+    for (const actor of [...movie.credits.cast].sort((a, b) => a.order - b.order)) {
+        if (!valid(actor) || actors.has(actor.id)) continue;
+        actors.set(actor.id, {
+            id: actor.id, name: actor.name, role: 'actor',
+            order: Number.isInteger(actor.order) && actor.order >= 0
+                && actor.order <= 65535 ? actor.order : null
+        });
+        if (actors.size === 10) break;
+    }
+
+    const directors = new Map();
+    for (const person of movie.credits.crew) {
+        if (person.job !== 'Director' || !valid(person)) continue;
+        directors.set(person.id, {
+            id: person.id, name: person.name, role: 'director', order: null
+        });
+    }
+
+    return { genres, credits: [...actors.values(), ...directors.values()] };
+}
+
 async function getMovieDetails(id) {
     const movie = await request(`/movie/${id}`, {
         append_to_response: 'credits'
     });
+
+    const metadata = extractMetadata(movie);
 
     const productionCountries =
         movie.production_countries || [];
@@ -319,6 +357,8 @@ async function getMovieDetails(id) {
         ),
 
         countries,
+
+        metadata,
 
         cast,
 
@@ -431,10 +471,86 @@ async function getRecommendations(filters = {}) {
     };
 }
 
+// ========================================
+// RELATED MOVIES
+// ========================================
+
+async function getRelatedMovies(tmdbId) {
+
+    const data = await request(
+        `/movie/${tmdbId}/recommendations`,
+        {
+            page: 1
+        }
+    );
+
+    return data.results || [];
+}
+
+
+// ========================================
+// PERSONALIZED DISCOVERY
+// ========================================
+
+async function discoverPersonalizedMovies(filters = {}) {
+
+    const today = new Date()
+        .toISOString()
+        .slice(0, 10);
+
+    const params = {
+        include_adult: false,
+        include_video: false,
+        sort_by: 'popularity.desc',
+        'primary_release_date.lte': today,
+        'with_runtime.gte': MIN_MOVIE_RUNTIME,
+        'vote_count.gte': 50,
+        'vote_average.gte': 6,
+        page: 1
+    };
+
+    if (filters.genreId) {
+
+        params.with_genres = filters.genreId;
+    }
+
+    if (filters.directorId) {
+
+        params.with_crew = filters.directorId;
+    }
+
+    if (filters.actorId) {
+
+        params.with_cast = filters.actorId;
+    }
+
+    if (filters.decade) {
+
+        const decade = Number(filters.decade);
+
+        const endDate = `${decade + 9}-12-31`;
+
+        params['primary_release_date.gte'] =
+            `${decade}-01-01`;
+
+        params['primary_release_date.lte'] =
+            endDate < today ? endDate : today;
+    }
+
+    const data = await request(
+        '/discover/movie',
+        params
+    );
+
+    return data.results || [];
+}
+
 
 module.exports = {
     getPopularMovies,
     getRecommendations,
     getMovieDetails,
-    searchMovies
+    searchMovies,
+    getRelatedMovies,
+    discoverPersonalizedMovies
 };
