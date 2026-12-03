@@ -52,6 +52,22 @@
             
             </div>
 
+            <a href="/community.html" class="nav-community">
+            
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            
+                    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                    <circle cx="9" cy="7" r="4" />
+                    <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+                    <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+            
+                </svg>
+            
+                <span>Comunidad</span>
+            
+            </a>
+
             <div id="auth-navigation" class="auth-navigation">
 
                 <div id="guest-navigation" class="guest-navigation" hidden>
@@ -96,10 +112,6 @@
                             Películas vistas
                         </button>
 
-                        <button type="button" disabled>
-                            Comunidad
-                        </button>
-
                         <div class="user-menu-divider"></div>
 
                         <button type="button" id="logout-button" class="logout-button">
@@ -121,15 +133,23 @@
 
         <section class="library-page-header">
 
-            <a href="/" class="back-home">
+            <a href="/" id="library-back" class="back-home">
                 ← Volver a las recomendaciones
             </a>
 
-            <p class="eyebrow">TU HISTORIA CON EL CINE</p>
+            <a id="library-owner" class="library-owner" hidden>
+                <span id="library-owner-avatar" class="library-owner-avatar" aria-hidden="true"></span>
+                <span class="library-owner-identity">
+                    <strong id="library-owner-name"></strong>
+                    <span id="library-owner-username"></span>
+                </span>
+                <span aria-hidden="true">↗</span>
+            </a>
+            <p class="eyebrow" id="library-eyebrow">TU HISTORIA CON EL CINE</p>
 
-            <h1>Mi biblioteca<span>.</span></h1>
+            <h1 id="library-heading">Mi biblioteca<span>.</span></h1>
 
-            <p class="library-page-subtitle">
+            <p id="library-subtitle" class="library-page-subtitle">
                 Las películas que querés ver y las que ya forman
                 parte de tu historia.
             </p>
@@ -166,7 +186,7 @@
 
             <!-- NAVIGATION TABS -->
 
-            <nav class="library-tabs" aria-label="Secciones de mi biblioteca">
+            <nav class="library-tabs" aria-label="Secciones de la biblioteca">
 
                 <button type="button" id="watchlist-tab" class="library-tab active" data-status="watchlist"
                     aria-pressed="true">
@@ -200,7 +220,7 @@
                     <div class="library-search-wrapper">
 
                         <label for="library-search" class="visually-hidden">
-                            Buscar en mi biblioteca
+                            Buscar en la biblioteca
                         </label>
 
                         <input type="search" id="library-search" class="library-search" placeholder="Buscar película..."
@@ -258,7 +278,7 @@
 
             <!-- MOVIE GRID -->
 
-            <div id="library-grid" class="library-grid" aria-label="Películas de mi biblioteca">
+            <div id="library-grid" class="library-grid" aria-label="Películas de la biblioteca">
             </div>
 
             <!-- EMPTY STATE -->
@@ -290,7 +310,7 @@
 
             <span class="library-spinner" aria-hidden="true"></span>
 
-            <p>Cargando tu biblioteca...</p>
+            <p>Cargando biblioteca...</p>
 
         </div>
 

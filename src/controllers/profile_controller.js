@@ -5,6 +5,7 @@ const tmdbService = require('../services/tmdb_service');
 const MAX_DISPLAY_NAME_LENGTH = 60;
 const MAX_BIO_LENGTH = 300;
 const MAX_FAVORITES = 4;
+const libraryRepository = require('../repositories/library_repository');
 
 
 // ========================================
@@ -266,9 +267,74 @@ async function updateFavorites(req, res) {
     }
 }
 
+// =========================
+// GET PUBLIC LIBRARY
+// =========================
+
+async function getPublicLibrary(req, res) {
+
+    const { username } = req.params;
+    const { status } = req.query;
+
+    if (!isValidUsername(username)) {
+
+        return res.status(400).json({
+            message: 'Nombre de usuario inválido.'
+        });
+    }
+
+    if (
+        status !== undefined
+        && !['watchlist', 'watched'].includes(status)
+    ) {
+
+        return res.status(400).json({
+            message: 'Estado de biblioteca inválido.'
+        });
+    }
+
+    try {
+
+        const profile =
+            await profileRepository.findProfileByUsername(username);
+
+        if (!profile) {
+
+            return res.status(404).json({
+                message: 'El usuario no existe.'
+            });
+        }
+
+        const movies = await libraryRepository.getUserMovies(
+            profile.id,
+            status || null
+        );
+
+        return res.status(200).json({
+
+            profile: {
+                id: profile.id,
+                username: profile.username,
+                display_name: profile.display_name,
+                avatar_url: profile.avatar_url
+            },
+
+            movies
+        });
+
+    } catch (error) {
+
+        console.error('Error al obtener biblioteca pública:', error);
+
+        return res.status(500).json({
+            message: 'No se pudo obtener la biblioteca.'
+        });
+    }
+}
 
 module.exports = {
     getProfile,
     updateProfile,
-    updateFavorites
+    updateFavorites,
+    getPublicLibrary
 };

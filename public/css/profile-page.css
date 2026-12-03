@@ -124,7 +124,7 @@
 
 .profile-stats {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     padding: 28px 0;
 
     border-top: 1px solid var(--border);
@@ -651,13 +651,11 @@ button.profile-empty-favorite:hover {
     }
 
     .profile-stats {
-        grid-template-columns: repeat(2, 1fr);
+        grid-template-columns: repeat(3, minmax(0, 1fr));
         row-gap: 20px;
     }
 
-    .profile-stat:nth-child(2) {
-        border-right: none;
-    }
+    
 
     .profile-stat strong {
         font-size: 28px;
@@ -725,3 +723,23 @@ button.profile-empty-favorite:hover {
     border-color: var(--accent);
     background: rgba(197, 161, 106, 0.06);
 }
+/* SOCIAL PROFILE */
+.profile-social-stats { display:flex; flex-wrap:wrap; gap:16px; margin-top:14px; }
+.profile-social-stats button { background:none; border:0; color:var(--muted); font:inherit; font-size:13px; cursor:pointer; padding:4px 0; }
+.profile-social-stats strong { color:var(--text); }
+.profile-social-stats button:hover { color:var(--accent); }
+.profile-header-actions { flex-shrink:0; max-width:200px; }
+.profile-follow-button { background:var(--accent); color:var(--background); border-color:var(--accent); font-weight:600; }
+.profile-follow-button:hover { background:var(--accent); filter:brightness(1.1); }
+.profile-follow-button[aria-pressed="true"] { background:transparent; color:var(--accent); }
+.profile-follow-button:disabled { opacity:.6; cursor:wait; }
+.profile-stat-link { text-decoration:none; border-radius:4px; }
+.profile-stat-link:hover { background:rgba(197,161,106,.06); }
+.profile-stat-link:hover span { color:var(--accent); }
+.profile-social-stats button:focus-visible, .profile-stat-link:focus-visible, .profile-follow-button:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
+#profile-social-status { color:var(--muted); font-size:13px; }
+.profile-social-user { display:flex; align-items:center; gap:12px; padding:14px 0; border-bottom:1px solid var(--border); color:var(--text); text-decoration:none; overflow-wrap:anywhere; }
+.profile-social-user:hover { color:var(--accent); }
+.profile-social-user small { display:block; color:var(--muted); margin-top:4px; }
+.profile-social-avatar { display:grid; place-items:center; width:42px; height:42px; flex-shrink:0; border:1px solid var(--border); border-radius:50%; color:var(--accent); }
+@media(max-width:600px) { .profile-header-actions { margin-left:84px; } .profile-stat span { font-size:11px; } }

@@ -54,6 +54,10 @@
 
             </div>
 
+            <a href="/community.html" class="nav-community">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                <span>Comunidad</span>
+            </a>
             <div id="auth-navigation" class="auth-navigation">
 
                 <div id="guest-navigation" class="guest-navigation" hidden>
@@ -102,9 +106,7 @@
                             Películas vistas
                         </button>
 
-                        <button type="button" disabled>
-                            Comunidad
-                        </button>
+                        
 
                         <div class="user-menu-divider"></div>
 
@@ -125,71 +127,32 @@
     <!-- SEARCH PAGE -->
 
     <main class="profile-page">
-    
-        <a href="/" class="profile-back">
-            ← Volver al inicio
-        </a>
-    
-        <!-- PROFILE CONTENT -->
-    
+        <a href="/community.html" class="profile-back">← Comunidad</a>
         <div id="profile-content" hidden>
-    
-            <!-- PROFILE HEADER -->
-    
             <section class="profile-header">
-    
                 <div id="profile-avatar" class="profile-avatar"></div>
-    
                 <div class="profile-identity">
-    
-                    <p class="profile-eyebrow">
-                        UNA VIDA ENTRE PELÍCULAS
-                    </p>
-    
+                    <p class="profile-eyebrow">UNA VIDA ENTRE PELÍCULAS</p>
                     <h1 id="profile-display-name"></h1>
-    
                     <p id="profile-username" class="profile-username"></p>
-    
+                    <div class="profile-social-stats">
+                        <button type="button" id="profile-followers-button"><strong id="profile-followers-count">0</strong> seguidores</button>
+                        <button type="button" id="profile-following-button"><strong id="profile-following-count">0</strong> seguidos</button>
+                    </div>
                     <p id="profile-bio" class="profile-bio" hidden></p>
-    
                     <p id="profile-member-since" class="profile-member-since"></p>
-    
                 </div>
-    
-                <button type="button" id="edit-profile-button" class="profile-button" hidden>
-                    Editar perfil
-                </button>
-    
+                <div class="profile-header-actions">
+                    <button type="button" id="edit-profile-button" class="profile-button" hidden>Editar perfil</button>
+                    <button type="button" id="profile-follow-button" class="profile-button profile-follow-button" hidden>Seguir</button>
+                    <p id="profile-follow-message" class="profile-message" role="status" hidden></p>
+                </div>
             </section>
-    
-    
-            <!-- STATISTICS -->
-    
             <section class="profile-stats" aria-label="Estadísticas">
-    
-                <div class="profile-stat">
-                    <strong id="profile-watched-count">0</strong>
-                    <span>Películas vistas</span>
-                </div>
-    
-                <div class="profile-stat">
-                    <strong id="profile-watchlist-count">0</strong>
-                    <span>Watchlist</span>
-                </div>
-    
-                <div class="profile-stat">
-                    <strong id="profile-rated-count">0</strong>
-                    <span>Calificadas</span>
-                </div>
-    
-                <div class="profile-stat">
-                    <strong id="profile-average-rating">—</strong>
-                    <span>Calificación promedio</span>
-                </div>
-    
+                <a id="profile-watched-link" class="profile-stat profile-stat-link"><strong id="profile-watched-count">0</strong><span>Películas vistas ↗</span></a>
+                <a id="profile-watchlist-link" class="profile-stat profile-stat-link"><strong id="profile-watchlist-count">0</strong><span>Watchlist ↗</span></a>
+                <div class="profile-stat"><strong id="profile-average-rating">—</strong><span>Calificación promedio</span></div>
             </section>
-    
-    
             <!-- FAVORITE MOVIES -->
     
             <section class="profile-section">
@@ -224,14 +187,14 @@
     
                     <div>
                         <p class="profile-eyebrow">
-                            DIARIO CINEMATOGRÁFICO
+                            DIARIO CINEMATOGRíFICO
                         </p>
     
                         <h2>Vistas recientemente</h2>
                     </div>
     
                     <a href="/library.html?status=watched" id="profile-library-link" class="profile-text-link" hidden>
-                        Ver mi biblioteca →
+                        Ver biblioteca →
                     </a>
     
                 </div>
@@ -484,6 +447,14 @@
     
     </dialog>
 
+    <dialog id="profile-social-modal" class="profile-modal" aria-labelledby="profile-social-title">
+        <div class="profile-modal-content">
+            <button type="button" id="profile-social-close" class="profile-modal-close" aria-label="Cerrar ventana">×</button>
+            <h2 id="profile-social-title">Seguidores</h2>
+            <p id="profile-social-status" role="status"></p>
+            <div id="profile-social-list"></div>
+        </div>
+    </dialog>
 </body>
 
 </html>
