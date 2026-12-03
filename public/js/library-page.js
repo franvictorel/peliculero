@@ -40,7 +40,39 @@
             ? 'watched'
             : 'watchlist';
 
+    const requestedUsername = urlParams.get('username');
+    let owner = null;
+    let canEdit = false;
     let movies = [];
+
+    function renderOwner(profile) {
+        const back = document.getElementById('library-back');
+        const link = document.getElementById('library-owner');
+        const heading = document.getElementById('library-heading');
+        const subtitle = document.getElementById('library-subtitle');
+        const eyebrow = document.getElementById('library-eyebrow');
+        link.hidden = !profile;
+        const name = profile?.display_name || profile?.username;
+        const profileUrl = profile ? `/profile.html?username=${encodeURIComponent(profile.username)}` : '/';
+        back.href = profileUrl;
+        back.textContent = profile ? (canEdit ? '← Volver a mi perfil' : `← Volver al perfil de ${name}`) : '← Volver a las recomendaciones';
+        if (profile) {
+            link.href = profileUrl;
+            document.getElementById('library-owner-avatar').textContent = name.charAt(0).toUpperCase();
+            document.getElementById('library-owner-name').textContent = name;
+            document.getElementById('library-owner-username').textContent = `@${profile.username}`;
+        }
+        heading.replaceChildren(document.createTextNode(profile && !canEdit ? `Biblioteca de ${name}` : 'Mi biblioteca'), createElement('span', '', '.'));
+        eyebrow.textContent = profile && !canEdit ? 'SU HISTORIA CON EL CINE' : 'TU HISTORIA CON EL CINE';
+        subtitle.textContent = profile && !canEdit ? 'Descubrí las películas que quiere ver y las que ya vio.' : 'Las películas que querés ver y las que ya forman parte de tu historia.';
+        document.title = `${heading.textContent} | Peliculero`;
+    }
+
+    function movieLink(movie) {
+        const params = new URLSearchParams({id: movie.tmdb_id, from: 'library', status: currentStatus});
+        if (requestedUsername !== null) params.set('username', requestedUsername);
+        return `/movie.html?${params}`;
+    }
     let requestVersion = 0;
 
     const pendingMovies = new Set();
@@ -112,7 +144,11 @@
         movies = [];
         elements.grid.replaceChildren();
 
-        if (!window.PeliculeroAuth.isAuthenticated()) {
+        owner = null;
+        canEdit = false;
+        renderOwner(null);
+        const user = window.PeliculeroAuth.getUser();
+        if (requestedUsername === null && !user) {
 
             showState('guest');
 
@@ -123,12 +159,19 @@
 
         try {
 
-            const data = await libraryRequest();
+            const username = requestedUsername ?? user.username;
+            const response = await fetch(`/api/profiles/${encodeURIComponent(username)}/library`, {credentials: 'same-origin'});
+            const data = await response.json();
+            if (!response.ok) throw new Error(data.message || 'No pudimos cargar la biblioteca.');
+            if (!data.profile || !Array.isArray(data.movies)) throw new Error('Respuesta de biblioteca inválida.');
 
             if (version !== requestVersion) {
                 return;
             }
 
+            owner = data.profile;
+            canEdit = Boolean(user && Number(user.id) === Number(owner.id));
+            renderOwner(owner);
             movies = Array.isArray(data.movies)
                 ? data.movies
                 : [];
@@ -413,7 +456,7 @@
             'library-poster-wrapper library-poster-link'
         );
 
-        wrapper.href = `/movie.html?id=${movie.tmdb_id}`;
+        wrapper.href = movieLink(movie);
 
         wrapper.setAttribute(
             'aria-label',
@@ -475,6 +518,7 @@
         suffix = ''
     ) {
 
+        if (!canEdit) return;
         const movieId = movie.tmdb_id;
 
         if (pendingMovies.has(movieId)) {
@@ -713,7 +757,7 @@
             movie.title
         );
 
-        titleLink.href = `/movie.html?id=${movie.tmdb_id}`;
+        titleLink.href = movieLink(movie);
 
         title.appendChild(titleLink);
 
@@ -747,9 +791,18 @@
             );
         }
 
+        if (!canEdit) {
+            if (movie.status === 'watched') {
+                const rating = movie.personal_rating;
+                info.appendChild(createElement('p', rating == null ? 'library-card-unrated' : 'library-card-rating', rating == null ? 'Sin calificar' : `★ ${rating}/10`));
+            }
+            card.append(createPoster(movie), info);
+            return card;
+        }
+
         const actions = createElement(
             'div',
-            'library-card-actions'
+            'library-card-actions' 
         );
 
         if (movie.status === 'watchlist') {
@@ -837,6 +890,10 @@
 
             elements.discoverLink.hidden = true;
 
+        } else if (!canEdit) {
+            elements.emptyTitle.textContent = 'Todavía no hay películas.';
+            elements.emptyDescription.textContent = currentStatus === 'watchlist' ? 'Este usuario todavía no agregó películas a su watchlist.' : 'Este usuario todavía no registró películas vistas.';
+            elements.discoverLink.hidden = true;
         } else if (currentStatus === 'watchlist') {
 
             elements.emptyTitle.textContent =
@@ -957,7 +1014,7 @@
 
     updateTabs();
 
-    if (window.PeliculeroAuth.isAuthenticated()) {
+    if (requestedUsername !== null || window.PeliculeroAuth.isAuthenticated()) {
 
         loadLibrary();
 

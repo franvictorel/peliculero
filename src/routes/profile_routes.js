@@ -31,6 +31,11 @@ router.put(
 // ========================================
 
 router.get(
+    '/:username/library',
+    profileController.getPublicLibrary
+);
+
+router.get(
     '/:username',
     profileController.getProfile
 );

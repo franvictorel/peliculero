@@ -230,8 +230,9 @@
         $('profile-watchlist-count').textContent =
             stats.watchlist_count;
 
-        $('profile-rated-count').textContent =
-            stats.rated_count;
+        $('profile-followers-count').textContent = stats.followers_count;
+        $('profile-following-count').textContent = stats.following_count;
+        updateLibraryLinks();
 
         $('profile-average-rating').textContent =
             stats.average_rating === null
@@ -253,7 +254,8 @@
         editProfileButton.hidden = !owner;
         editFavoritesButton.hidden = !owner;
 
-        $('profile-library-link').hidden = !owner;
+        updateLibraryLinks();
+        refreshFollowStatus();
 
         if (!owner) {
 
@@ -1067,6 +1069,122 @@
     // =========================
     // INITIALIZATION
     // =========================
+
+
+    // SOCIAL PROFILE
+    const followButton = $('profile-follow-button');
+    const socialModal = $('profile-social-modal');
+    let following = false;
+    let followBusy = false;
+    let followVersion = 0;
+    let listVersion = 0;
+
+    function updateLibraryLinks() {
+        if (!profileData) return;
+        const owner = isOwnProfile();
+        const prefix = owner ? '' : `username=${encodeURIComponent(profileData.profile.username)}&`;
+        $('profile-watched-link').href = `/library.html?${prefix}status=watched`;
+        $('profile-watchlist-link').href = `/library.html?${prefix}status=watchlist`;
+        $('profile-library-link').href = $('profile-watched-link').href;
+        $('profile-library-link').hidden = false;
+        $('profile-library-link').textContent = owner ? 'Ver mi biblioteca →' : 'Ver biblioteca →';
+    }
+
+    function socialUrl(suffix) {
+        return `/api/social/${encodeURIComponent(profileData.profile.username)}/${suffix}`;
+    }
+
+    function renderFollowButton() {
+        followButton.hidden = !profileData || isOwnProfile();
+        followButton.disabled = followBusy;
+        followButton.textContent = following ? 'Dejar de seguir' : 'Seguir';
+        followButton.setAttribute('aria-pressed', String(following));
+    }
+
+    async function refreshFollowStatus() {
+        const version = ++followVersion;
+        following = false;
+        followBusy = false;
+        showMessage('profile-follow-message');
+        renderFollowButton();
+        if (!profileData || isOwnProfile() || !window.PeliculeroAuth.isAuthenticated()) return;
+        followBusy = true;
+        renderFollowButton();
+        try {
+            const data = await apiRequest(socialUrl('follow-status'));
+            if (version === followVersion) following = data.isFollowing;
+        } catch (error) {
+            if (version === followVersion) {
+                showMessage('profile-follow-message', error.message);
+                if (error.status === 401) await window.PeliculeroAuth.refreshSession();
+            }
+        } finally {
+            if (version === followVersion) { followBusy = false; renderFollowButton(); }
+        }
+    }
+
+    async function toggleFollow() {
+        if (!profileData || isOwnProfile() || followBusy) return;
+        if (!window.PeliculeroAuth.isAuthenticated()) {
+            window.PeliculeroAuth.openLogin();
+            return;
+        }
+        const version = ++followVersion;
+        followBusy = true;
+        renderFollowButton();
+        showMessage('profile-follow-message');
+        try {
+            const data = await apiRequest(socialUrl('follow'), following ? 'DELETE' : 'PUT');
+            if (version !== followVersion) return;
+            following = data.isFollowing;
+            const updated = await apiRequest(`/api/profiles/${encodeURIComponent(username)}`);
+            if (version !== followVersion) return;
+            profileData.stats = updated.stats;
+            $('profile-followers-count').textContent = updated.stats.followers_count;
+            $('profile-following-count').textContent = updated.stats.following_count;
+        } catch (error) {
+            if (version === followVersion) {
+                showMessage('profile-follow-message', error.message);
+                if (error.status === 401) await window.PeliculeroAuth.refreshSession();
+            }
+        } finally {
+            if (version === followVersion) { followBusy = false; renderFollowButton(); }
+        }
+    }
+
+    async function openSocialList(type) {
+        if (!profileData) return;
+        const version = ++listVersion;
+        const list = $('profile-social-list');
+        const status = $('profile-social-status');
+        $('profile-social-title').textContent = type === 'followers' ? 'Seguidores' : 'Seguidos';
+        list.replaceChildren();
+        status.textContent = 'Cargando...';
+        if (!socialModal.open) socialModal.showModal();
+        try {
+            const data = await apiRequest(socialUrl(type));
+            if (version !== listVersion || !socialModal.open) return;
+            const users = data[type];
+            status.textContent = users.length ? '' : 'Todavía no hay usuarios en esta lista.';
+            users.forEach(user => {
+                const name = user.display_name || user.username;
+                const link = createElement('a', 'profile-social-user');
+                link.href = `/profile.html?username=${encodeURIComponent(user.username)}`;
+                const info = createElement('div', '', name);
+                info.appendChild(createElement('small', '', `@${user.username}`));
+                link.append(createElement('span', 'profile-social-avatar', name.charAt(0).toUpperCase()), info);
+                list.appendChild(link);
+            });
+        } catch (error) {
+            if (version === listVersion && socialModal.open) status.textContent = error.message;
+        }
+    }
+
+    followButton.addEventListener('click', toggleFollow);
+    $('profile-followers-button').addEventListener('click', () => openSocialList('followers'));
+    $('profile-following-button').addEventListener('click', () => openSocialList('following'));
+    $('profile-social-close').addEventListener('click', () => socialModal.close());
+    socialModal.addEventListener('close', () => { listVersion++; });
 
     loadProfile();
 

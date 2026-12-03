@@ -4,19 +4,15 @@ require('dotenv').config();
 const express = require('express');
 const path = require('path');
 const movieRoutes = require('./routes/movie_routes');
-
 const app = express();
 const PORT = process.env.PORT || 3000;
-
 const { pool, testConnection } = require('./config/database');
-
 const authRoutes = require('./routes/auth_routes');
-
 const cookieParser = require('cookie-parser');
-
 const libraryRoutes = require('./routes/library_routes');
-
 const profileRoutes = require('./routes/profile_routes');
+const socialRoutes = require('./routes/social_routes');
+const activityRoutes = require('./routes/activity_routes');
 
 // Middlewares
 app.use(express.json());
@@ -25,7 +21,8 @@ app.use('/api/library', libraryRoutes);
 app.use('/api/auth', authRoutes);
 app.use(express.static(path.join(__dirname, '../public')));
 app.use('/api/profiles', profileRoutes);
-
+app.use('/api/social', socialRoutes);
+app.use('/api/activity', activityRoutes);
 // Movie routes
 app.use('/api/movies', movieRoutes);
 

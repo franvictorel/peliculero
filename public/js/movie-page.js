@@ -356,6 +356,14 @@
     // ========================================
 
     function configureBackLink() {
+        if (params.get('from') === 'library') {
+            const backParams = new URLSearchParams({status: params.get('status') === 'watched' ? 'watched' : 'watchlist'});
+            const username = params.get('username');
+            if (username !== null) backParams.set('username', username);
+            elements.back.href = `/library.html?${backParams}`;
+            elements.back.textContent = '← Volver a la biblioteca';
+            return;
+        }
 
         if (!document.referrer) {
 
@@ -396,8 +404,11 @@
                     previousUrl.search;
 
                 elements.back.textContent =
-                    '← Volver a mi biblioteca';
+                    '← Volver a la biblioteca';
 
+            } else if (previousUrl.pathname === '/profile.html') {
+                elements.back.href = previousUrl.pathname + previousUrl.search;
+                elements.back.textContent = '← Volver al perfil';
             } else if (
                 previousUrl.pathname === '/'
                 || previousUrl.pathname === '/index.html'

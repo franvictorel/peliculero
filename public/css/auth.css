@@ -453,3 +453,66 @@ body:has(.auth-modal[open]) {
     }
 
 }
+
+/* =========================
+   COMMUNITY NAVIGATION
+========================= */
+
+.nav-community {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    padding: 10px 16px;
+
+    border: 1px solid rgba(197, 161, 106, 0.5);
+    border-radius: 6px;
+
+    background: rgba(197, 161, 106, 0.06);
+    color: var(--accent);
+
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+
+    transition:
+        background 0.2s,
+        border-color 0.2s,
+        color 0.2s;
+}
+
+.nav-community svg {
+    flex-shrink: 0;
+}
+
+.nav-community:hover {
+    background: rgba(197, 161, 106, 0.15);
+    border-color: var(--accent);
+}
+
+.nav-community[aria-current="page"] {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--background);
+}
+
+.nav-community:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 4px;
+}
+
+@media (max-width: 600px) {
+
+    .nav-community {
+        padding: 8px 10px;
+        gap: 6px;
+        font-size: 12px;
+    }
+
+    .nav-community svg {
+        width: 16px;
+        height: 16px;
+    }
+}
