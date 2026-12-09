@@ -1,6 +1,10 @@
 const profileRepository = require('../repositories/profile_repository');
 
 const tmdbService = require('../services/tmdb_service');
+const metadataService = require('../services/metadata_service');
+const recommendationCache = require(
+    '../services/recommendation_cache_service'
+);
 
 const MAX_DISPLAY_NAME_LENGTH = 60;
 const MAX_BIO_LENGTH = 300;
@@ -248,6 +252,13 @@ async function updateFavorites(req, res) {
                 userId,
                 movies
             );
+
+        for (const movie of movies) {
+
+            await metadataService.synchronizeMovieSafely(movie);
+        }
+
+        recommendationCache.invalidate(userId);
 
         return res.status(200).json({
             message: 'Películas favoritas actualizadas.',

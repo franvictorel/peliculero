@@ -1,6 +1,10 @@
 const express = require('express');
 const movieController = require('../controllers/movie_controller');
 
+const { optionalAuthentication } = require(
+    '../middlewares/auth_middleware'
+);
+
 const router = express.Router();
 
 router.get(
@@ -10,6 +14,7 @@ router.get(
 
 router.get(
     '/recommendations',
+    optionalAuthentication,
     movieController.getRecommendations
 );
 

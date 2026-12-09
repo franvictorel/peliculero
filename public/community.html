@@ -53,11 +53,32 @@
                 </div>
 
             </div>
+            <a href="/recommendations.html" class="nav-community">
+            
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            
+                    <path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5Z" />
+            
+                </svg>
+            
+                <span>Para vos</span>
+            
+            </a>
 
             <a href="/community.html" class="nav-community" aria-current="page">
-            
-                Comunidad
-            
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        
+                 <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                 <circle cx="9" cy="7" r="4" />
+                 <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+                 <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+        
+                </svg>
+        
+                <span>Comunidad</span>
+        
             </a>
 
             <div id="auth-navigation" class="auth-navigation">
@@ -146,20 +167,133 @@
     
         </section>
     
-        <nav class="community-tabs" aria-label="Secciones de Comunidad">
-<button type="button" id="activity-tab" aria-pressed="true" aria-controls="activity-panel">Actividad</button>
-<button type="button" id="explore-tab" aria-pressed="false" aria-controls="explore-panel">Explorar usuarios</button>
-</nav>
-<section id="activity-panel" aria-labelledby="activity-tab">
-<div id="feed-guest" class="community-state" hidden><h2>El cine se comparte.</h2><p>Iniciá sesión para descubrir la actividad de quienes seguís.</p><button type="button" id="feed-login" class="community-button">Iniciar sesión</button> <button type="button" id="feed-register" class="community-button">Registrarse</button></div>
-<div id="feed-toolbar" class="feed-toolbar" hidden><h2>Actividad de quienes seguís</h2><button type="button" id="feed-refresh" class="community-button">Actualizar</button></div>
-<div id="feed-list" aria-live="polite" aria-busy="false"></div>
-<div id="feed-loading" class="community-state"><span class="community-spinner"></span><p>Cargando actividad...</p></div>
-<div id="feed-empty" class="community-state" hidden><h2>Tu feed empieza acá.</h2><p>Seguí a otros cinéfilos para descubrir sus novedades.</p><button type="button" id="feed-explore" class="community-button">Explorar usuarios</button></div>
-<div id="feed-error" class="community-state" role="alert" hidden><p id="feed-error-message"></p><button type="button" id="feed-retry" class="community-button">Intentar nuevamente</button></div>
-<div class="feed-more"><button type="button" id="feed-more" class="community-button" hidden>Cargar más actividad</button></div>
-</section>
-<section id="explore-panel" class="community-search-section" aria-labelledby="explore-tab" hidden>
+        <!-- COMMUNITY TABS -->
+        
+        <div class="community-tabs">
+        
+            <button type="button" id="activity-tab" aria-pressed="true" aria-controls="activity-panel">
+        
+                Actividad
+        
+            </button>
+        
+            <button type="button" id="explore-tab" aria-pressed="false" aria-controls="explore-panel">
+        
+                Explorar usuarios
+        
+            </button>
+        
+        </div>
+        
+        
+        <!-- ACTIVITY FEED -->
+        
+        <section id="activity-panel">
+        
+            <div id="feed-guest" class="community-state" hidden>
+        
+                <span class="community-state-icon" aria-hidden="true">◎</span>
+        
+                <h2>El cine se disfruta en compañía.</h2>
+        
+                <p>
+                    Iniciá sesión para descubrir qué están viendo
+                    las personas que seguís.
+                </p>
+        
+                <button type="button" id="feed-login" class="community-button">
+        
+                    Iniciar sesión
+        
+                </button>
+        
+                <button type="button" id="feed-register" class="community-button">
+        
+                    Crear cuenta
+        
+                </button>
+        
+            </div>
+        
+        
+            <div id="feed-toolbar" class="feed-toolbar" hidden>
+        
+                <h2>Actividad reciente</h2>
+        
+                <button type="button" id="feed-refresh" class="community-button">
+        
+                    Actualizar
+        
+                </button>
+        
+            </div>
+        
+        
+            <div id="feed-list" aria-live="polite" aria-busy="false">
+        
+            </div>
+        
+        
+            <div id="feed-loading" class="community-state">
+        
+                <span class="community-spinner"></span>
+        
+                <p>Cargando actividad...</p>
+        
+            </div>
+        
+        
+            <div id="feed-empty" class="community-state" hidden>
+        
+                <span class="community-state-icon" aria-hidden="true">◎</span>
+        
+                <h2>Tu historia empieza acá.</h2>
+        
+                <p>
+                    Seguí a otros cinéfilos para descubrir
+                    sus películas, calificaciones y favoritas.
+                </p>
+        
+                <button type="button" id="feed-explore" class="community-button">
+        
+                    Explorar usuarios
+        
+                </button>
+        
+            </div>
+        
+        
+            <div id="feed-error" class="community-state" role="alert" hidden>
+        
+                <h2>No pudimos cargar la actividad.</h2>
+        
+                <p id="feed-error-message"></p>
+        
+                <button type="button" id="feed-retry" class="community-button">
+        
+                    Intentar nuevamente
+        
+                </button>
+        
+            </div>
+        
+        
+            <div class="feed-more">
+        
+                <button type="button" id="feed-more" class="community-button" hidden>
+        
+                    Cargar más actividad
+        
+                </button>
+        
+            </div>
+        
+        </section>
+        
+        
+        <!-- EXPLORE USERS -->
+        
+        <section id="explore-panel" class="community-search-section" hidden>
     
             <form id="community-search-form" class="community-search-form">
     
