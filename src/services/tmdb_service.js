@@ -386,7 +386,10 @@ function isValidMovie(movie) {
 // ========================================
 
 
-async function getRecommendations(filters = {}) {
+async function getRecommendations(
+    filters = {},
+    excludedMovieIds = []
+) {
     const [generalMovies, argentineMovies] =
         await Promise.all([
             discoverMovies(filters),
@@ -394,7 +397,9 @@ async function getRecommendations(filters = {}) {
         ]);
 
     const recommendations = [];
-    const checkedIds = new Set();
+    const checkedIds = new Set(
+        excludedMovieIds.map(Number)
+    );
 
     async function addValidMovies(candidates, limit) {
         for (const candidate of candidates) {

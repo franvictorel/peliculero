@@ -1,5 +1,8 @@
 
 const tmdbService = require('../services/tmdb_service');
+const preferenceRepository = require(
+    '../repositories/preference_repository'
+);
 
 async function getPopularMovies(req, res) {
     try {
@@ -84,8 +87,27 @@ async function getRecommendations(req, res) {
                 niche: niche === 'true'
             };
 
+        let excludedMovieIds = [];
+
+        if (req.user) {
+
+            const tasteMovies =
+                await preferenceRepository.getTasteMovies(
+                    req.user.id
+                );
+
+            excludedMovieIds = tasteMovies.map(
+                movie => Number(movie.tmdb_id)
+            );
+        }
+
         const result =
-            await tmdbService.getRecommendations(filters);
+            await tmdbService.getRecommendations(
+                filters,
+                excludedMovieIds
+            );
+
+        res.set('Cache-Control', 'private, no-store');
 
         res.status(200).json(result);
 

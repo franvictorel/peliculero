@@ -13,6 +13,9 @@ const libraryRoutes = require('./routes/library_routes');
 const profileRoutes = require('./routes/profile_routes');
 const socialRoutes = require('./routes/social_routes');
 const activityRoutes = require('./routes/activity_routes');
+const recommendationRoutes = require(
+    './routes/recommendation_routes'
+);
 
 // Middlewares
 app.use(express.json());
@@ -23,6 +26,7 @@ app.use(express.static(path.join(__dirname, '../public')));
 app.use('/api/profiles', profileRoutes);
 app.use('/api/social', socialRoutes);
 app.use('/api/activity', activityRoutes);
+app.use('/api/recommendations', recommendationRoutes);
 // Movie routes
 app.use('/api/movies', movieRoutes);
 
