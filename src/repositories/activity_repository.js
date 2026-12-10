@@ -1,4 +1,4 @@
-const { pool } = require('../config/database');
+﻿const { pool } = require('../config/database');
 
 
 // ========================================
@@ -11,7 +11,8 @@ async function createActivity(
         activityType,
         movieId = null,
         targetUserId = null,
-        rating = null
+        rating = null,
+        reviewId = null
     },
     connection = pool
 ) {
@@ -22,15 +23,17 @@ async function createActivity(
             activity_type,
             movie_id,
             target_user_id,
-            rating
+            rating,
+            review_id
         )
-        VALUES (?, ?, ?, ?, ?)`,
+        VALUES (?, ?, ?, ?, ?, ?)`,
         [
             userId,
             activityType,
             movieId,
             targetUserId,
-            rating
+            rating,
+            reviewId
         ]
     );
 
@@ -69,7 +72,27 @@ async function getFeed(
             target.id AS target_user_id,
             target.username AS target_username,
             target.display_name AS target_display_name,
-            target.avatar_url AS target_avatar_url
+            target.avatar_url AS target_avatar_url,
+
+            r.id AS review_id,
+            r.content AS review_content,
+            r.contains_spoilers,
+            r.updated_at AS review_updated_at,
+
+            um.personal_rating,
+
+            (
+                SELECT COUNT(*)
+                FROM review_likes rl
+                WHERE rl.review_id = r.id
+            ) AS likes_count,
+
+            EXISTS (
+                SELECT 1
+                FROM review_likes rl
+                WHERE rl.review_id = r.id
+                AND rl.user_id = ?
+            ) AS liked_by_me
 
         FROM user_activity ua
 
@@ -85,6 +108,13 @@ async function getFeed(
         LEFT JOIN users target
             ON target.id = ua.target_user_id
 
+        LEFT JOIN reviews r
+            ON r.id = ua.review_id
+
+        LEFT JOIN user_movies um
+            ON um.user_id = r.user_id
+            AND um.movie_id = r.movie_id
+
         WHERE uf.follower_id = ?
 
         ORDER BY
@@ -93,6 +123,7 @@ async function getFeed(
 
         LIMIT ? OFFSET ?`,
         [
+            userId,
             userId,
             limit,
             offset

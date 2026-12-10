@@ -16,6 +16,7 @@ const activityRoutes = require('./routes/activity_routes');
 const recommendationRoutes = require(
     './routes/recommendation_routes'
 );
+const reviewRoutes = require('./routes/review_routes');
 
 // Middlewares
 app.use(express.json());
@@ -29,6 +30,7 @@ app.use('/api/activity', activityRoutes);
 app.use('/api/recommendations', recommendationRoutes);
 // Movie routes
 app.use('/api/movies', movieRoutes);
+app.use('/api/reviews', reviewRoutes);
 
 // Health check
 app.get('/api/health', (req, res) => {

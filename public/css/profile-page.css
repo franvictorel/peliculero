@@ -743,3 +743,10 @@ button.profile-empty-favorite:hover {
 .profile-social-user small { display:block; color:var(--muted); margin-top:4px; }
 .profile-social-avatar { display:grid; place-items:center; width:42px; height:42px; flex-shrink:0; border:1px solid var(--border); border-radius:50%; color:var(--accent); }
 @media(max-width:600px) { .profile-header-actions { margin-left:84px; } .profile-stat span { font-size:11px; } }
+
+/* Profile content tabs */
+.profile-review-tabs { display:flex; gap:24px; border-bottom:1px solid var(--border); margin-top:24px; }
+.profile-review-tabs button { flex:1; background:none; border:0; border-bottom:2px solid transparent; color:var(--muted); font:inherit; padding:14px 6px; cursor:pointer; }
+.profile-review-tabs button[aria-pressed="true"] { color:var(--accent); border-bottom-color:var(--accent); }
+.profile-review-tabs button:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+#profile-reviews { margin-top:24px; }
