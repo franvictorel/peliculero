@@ -196,6 +196,20 @@
     // RENDER PROFILE
     // =========================
 
+    let reviewsMounted = false;
+    function selectProfileTab(showReviews) {
+        $('profile-activity-tab').setAttribute('aria-pressed', String(!showReviews));
+        $('profile-reviews-tab').setAttribute('aria-pressed', String(showReviews));
+        $('profile-activity-panel').hidden = showReviews;
+        $('profile-reviews').hidden = !showReviews;
+        if (showReviews && profileData && !reviewsMounted) {
+            reviewsMounted = true;
+            window.PeliculeroReviews.mountProfile(profileData.profile.username);
+        }
+    }
+    $('profile-activity-tab').addEventListener('click', () => selectProfileTab(false));
+    $('profile-reviews-tab').addEventListener('click', () => selectProfileTab(true));
+
     function renderProfile() {
 
         const { profile, stats } = profileData;

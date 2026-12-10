@@ -1,4 +1,4 @@
-const activityRepository = require('../repositories/activity_repository');
+﻿const activityRepository = require('../repositories/activity_repository');
 
 const PAGE_SIZE = 20;
 const MAX_PAGE = 500;
@@ -37,6 +37,8 @@ async function getFeed(req, res) {
         const hasMore = rows.length > PAGE_SIZE;
 
         const activities = rows.slice(0, PAGE_SIZE);
+
+        res.set('Cache-Control', 'private, no-store');
 
         return res.status(200).json({
             activities,

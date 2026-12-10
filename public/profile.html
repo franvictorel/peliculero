@@ -14,6 +14,8 @@
 
     <script src="/js/auth.js" defer></script>
     <script src="/js/movie-search.js" defer></script>
+    <link rel="stylesheet" href="/css/reviews.css">
+    <script src="/js/reviews.js" defer></script>
     <script src="/js/profile-page.js" defer></script>
 </head>
 
@@ -192,9 +194,13 @@
             </section>
     
     
+            <nav class="profile-review-tabs" aria-label="Contenido del perfil">
+                <button type="button" id="profile-activity-tab" aria-pressed="true" aria-controls="profile-activity-panel">Actividad reciente</button>
+                <button type="button" id="profile-reviews-tab" aria-pressed="false" aria-controls="profile-reviews">Reseñas</button>
+            </nav>
             <!-- RECENT ACTIVITY -->
     
-            <section class="profile-section">
+            <section id="profile-activity-panel" class="profile-section">
     
                 <div class="profile-section-heading">
     
@@ -220,6 +226,7 @@
                 </p>
     
             </section>
+            <section id="profile-reviews" class="reviews-section" aria-label="Reseñas del usuario" hidden></section>
     
         </div>
     

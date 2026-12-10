@@ -1,4 +1,4 @@
-(() => {
+﻿(() => {
     const $ = id => document.getElementById(id);
     const el = (tag, cls, text) => {
         const node = document.createElement(tag);
@@ -71,10 +71,174 @@
         if(seconds<604800)return format.format(-Math.floor(seconds/86400),'day');
         return date.toLocaleDateString('es-AR');
     }
+    // ========================================
+    // REVIEW ACTIVITY
+    // ========================================
+
+    function renderReviewActivity(a) {
+
+        const section = el('div', 'feed-review');
+        const content = el('p', 'review-content', a.review_content);
+        const controls = el('div', 'review-controls');
+        const errorMessage = el('p', 'review-error');
+
+        errorMessage.hidden = true;
+        errorMessage.setAttribute('role', 'alert');
+
+        if (
+            a.review_updated_at &&
+            new Date(a.review_updated_at).getTime() >
+            new Date(a.created_at).getTime()
+        ) {
+            section.append(el('span', 'review-muted', 'Editada'));
+        }
+
+        // Spoiler protection
+
+        if (Number(a.contains_spoilers)) {
+
+            const warning = el('div', 'review-spoiler');
+            const toggle = el(
+                'button',
+                'review-button',
+                'Mostrar reseña'
+            );
+
+            toggle.type = 'button';
+            toggle.setAttribute('aria-expanded', 'false');
+
+            content.hidden = true;
+
+            warning.append(
+                el('p', '', 'Esta reseña contiene spoilers.'),
+                toggle
+            );
+
+            toggle.addEventListener('click', () => {
+
+                content.hidden = !content.hidden;
+
+                toggle.textContent = content.hidden
+                    ? 'Mostrar reseña'
+                    : 'Ocultar spoilers';
+
+                toggle.setAttribute(
+                    'aria-expanded',
+                    String(!content.hidden)
+                );
+            });
+
+            section.append(warning);
+        }
+
+        section.append(content);
+
+        // Review likes
+
+        let liked = Boolean(Number(a.liked_by_me));
+        let likesCount = Number(a.likes_count) || 0;
+
+        const likeButton = el('button', 'review-button');
+        likeButton.type = 'button';
+
+        function updateLikeButton() {
+
+            likeButton.textContent =
+                `${liked ? '♥' : '♡'} ${likesCount}`;
+
+            likeButton.classList.toggle('review-liked', liked);
+
+            likeButton.setAttribute(
+                'aria-pressed',
+                String(liked)
+            );
+
+            likeButton.setAttribute(
+                'aria-label',
+                liked ? 'Quitar me gusta' : 'Dar me gusta'
+            );
+        }
+
+        updateLikeButton();
+
+        likeButton.addEventListener('click', async () => {
+
+            if (likeButton.disabled) return;
+
+            if (!window.PeliculeroAuth.isAuthenticated()) {
+                window.PeliculeroAuth.openLogin();
+                return;
+            }
+
+            const version = feedVersion;
+
+            likeButton.disabled = true;
+            errorMessage.hidden = true;
+
+            try {
+
+                const response = await fetch(
+                    `/api/reviews/${Number(a.review_id)}/like`,
+                    {
+                        method: liked ? 'DELETE' : 'PUT',
+                        credentials: 'same-origin',
+                        cache: 'no-store'
+                    }
+                );
+
+                const data = await response.json();
+
+                if (version !== feedVersion) return;
+
+                if (response.status === 401) {
+                    await window.PeliculeroAuth.refreshSession();
+                    window.PeliculeroAuth.openLogin();
+                    return;
+                }
+
+                if (!response.ok) {
+                    throw new Error(
+                        data.message ||
+                        'No pudimos actualizar el me gusta.'
+                    );
+                }
+
+                liked = Boolean(data.likedByMe);
+                likesCount = Number(data.likesCount) || 0;
+
+                updateLikeButton();
+
+            } catch (error) {
+
+                if (version !== feedVersion) return;
+
+                errorMessage.textContent = error.message;
+                errorMessage.hidden = false;
+
+            } finally {
+
+                likeButton.disabled = false;
+            }
+        });
+
+        controls.append(
+            likeButton,
+            link(
+                'Ver película',
+                `/movie.html?id=${encodeURIComponent(a.tmdb_id)}#movie-reviews`,
+                'feed-review-link'
+            )
+        );
+
+        section.append(controls, errorMessage);
+
+        return section;
+    }
+
     function activityCard(a) {
         const name=a.display_name||a.username, card=el('article','feed-card'), body=el('div','feed-body'), line=el('p');
         line.append(link(name,profileUrl(a.username)));
-        const messages={watchlist_added:' agregó una película a su watchlist.',movie_watched:' vio una película.',movie_rated:' calificó una película.',favorites_updated:' actualizó sus películas favoritas.',user_followed:' empezó a seguir a '};
+        const messages={review_created:' publicó una reseña.',watchlist_added:' agregó una película a su watchlist.',movie_watched:' vio una película.',movie_rated:' calificó una película.',favorites_updated:' actualizó sus películas favoritas.',user_followed:' empezó a seguir a '};
         line.append(document.createTextNode(messages[a.activity_type]||' realizó una actividad.'));
         if(a.activity_type==='user_followed' && a.target_username) line.append(link(a.target_display_name||a.target_username,profileUrl(a.target_username)),document.createTextNode('.'));
         if(a.activity_type==='favorites_updated') line.append(document.createTextNode(' '),link('Ver favoritas',profileUrl(a.username)));
@@ -84,8 +248,12 @@
             const url=`/movie.html?id=${encodeURIComponent(a.tmdb_id)}`, movie=el('div','feed-movie'), poster=link('Sin póster',url,'feed-poster');
             poster.setAttribute('aria-label',`Ver ${a.movie_title}`);
             if(a.poster_path){const img=el('img');img.alt='';img.loading='lazy';img.src=a.poster_path.startsWith('/')?`https://image.tmdb.org/t/p/w185${a.poster_path}`:a.poster_path;img.addEventListener('error',()=>{poster.textContent='Sin póster';},{once:true});poster.replaceChildren(img);}
-            const info=el('div','feed-movie-info');info.append(link(a.movie_title,url,'feed-link feed-movie-title'));if(a.release_year)info.append(el('p','feed-year',a.release_year));if(a.activity_type==='movie_rated' && a.rating!=null)info.append(el('p','feed-rating',`★ ${a.rating}/10`));movie.append(poster,info);body.append(movie);
+            const info=el('div','feed-movie-info');info.append(link(a.movie_title,url,'feed-link feed-movie-title'));if(a.release_year)info.append(el('p','feed-year',a.release_year));if(a.activity_type==='movie_rated' && a.rating!=null)info.append(el('p','feed-rating',`★ ${a.rating}/10`));if(a.activity_type==='review_created' && a.personal_rating!=null)info.append(el('p','feed-rating',`★ ${a.personal_rating}/10`));movie.append(poster,info);body.append(movie);
         }
+        if (a.activity_type === 'review_created' && a.review_id) {
+            body.append(renderReviewActivity(a));
+        }
+
         card.append(avatar(name,a.username),body);return card;
     }
     function resetFeed(){feedVersion++;feedController?.abort();busy=false;page=0;hasMore=false;seen.clear();list.replaceChildren();list.setAttribute('aria-busy','false');for(const key of ['guest','toolbar','empty','error','more','loading'])$('feed-'+key).hidden=true;$('feed-refresh').disabled=false;}
@@ -113,3 +281,5 @@
     initialSearch();
     if(window.PeliculeroAuth.isAuthenticated() || !$('guest-navigation').hidden){sessionReady=true;loadFeed(true);}
 })();
+
+

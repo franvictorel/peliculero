@@ -582,7 +582,15 @@
 
     // Public interface
     window.PeliculeroLibrary = {
-        createActions
+        createActions,
+        refreshMovie(movieId) {
+            cleanPanels();
+            for (const context of panels.values()) {
+                if (Number(context.movie.id) === Number(movieId)) {
+                    loadMovieStatus(context);
+                }
+            }
+        }
     };
 
 })();

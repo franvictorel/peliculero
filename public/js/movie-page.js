@@ -278,6 +278,7 @@
         }
 
         showState('details');
+        window.PeliculeroReviews?.mount(movie);
     }
 
 
