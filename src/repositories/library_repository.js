@@ -1,3 +1,4 @@
+﻿const { upsertMovie } = require('./movie_repository');
 const { pool } = require('../config/database');
 const { createActivity } = require('./activity_repository');
 
@@ -6,11 +7,7 @@ async function saveUserMovie(userId, movie, status, rating = null) {
     try {
         await connection.beginTransaction();
         if (rating !== null) status = 'watched';
-        const [movieResult] = await connection.execute(
-            `INSERT INTO movies (tmdb_id, title, original_title, poster_path, release_year)
-             VALUES (?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE id = LAST_INSERT_ID(id)`,
-            [movie.id, movie.title, movie.originalTitle || null, movie.poster || null, movie.year || null]
-        );
+        const movieResult = { insertId: await upsertMovie(connection, movie) };
         const movieId = movieResult.insertId;
         // The movie upsert locks the movie row; read the previous association before updating.
         const [previousRows] = await connection.execute(
@@ -82,3 +79,4 @@ async function removeUserMovie(userId, tmdbId) {
 }
 
 module.exports = { saveUserMovie, getUserMovies, getUserMovie, removeRating, removeUserMovie };
+
