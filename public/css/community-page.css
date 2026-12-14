@@ -66,3 +66,41 @@
     }
 }
 
+
+/* ========================================
+   DIARY ACTIVITY
+   ======================================== */
+
+.feed-viewing-date {
+    display: block;
+    color: var(--muted);
+    font-size: 12px;
+    margin-top: 8px;
+}
+
+.feed-rewatch {
+    display: inline-flex;
+    align-items: center;
+    width: fit-content;
+    margin-top: 8px;
+    padding: 3px 9px;
+    border: 1px solid #66543b;
+    border-radius: 4px;
+    background: rgba(197, 161, 106, .07);
+    color: var(--accent);
+    font-size: 11px;
+}
+
+.feed-diary-link {
+    display: block;
+    width: fit-content;
+    margin-top: 12px;
+    color: var(--accent);
+    font-size: 12px;
+    text-decoration: none;
+}
+
+.feed-diary-link:hover {
+    text-decoration: underline;
+}
+

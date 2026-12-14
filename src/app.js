@@ -1,4 +1,4 @@
-
+﻿
 require('dotenv').config();
 
 const express = require('express');
@@ -17,6 +17,7 @@ const recommendationRoutes = require(
     './routes/recommendation_routes'
 );
 const reviewRoutes = require('./routes/review_routes');
+const diaryRoutes = require('./routes/diary_routes');
 
 // Middlewares
 app.use(express.json());
@@ -31,6 +32,7 @@ app.use('/api/recommendations', recommendationRoutes);
 // Movie routes
 app.use('/api/movies', movieRoutes);
 app.use('/api/reviews', reviewRoutes);
+app.use('/api/diary', diaryRoutes);
 
 // Health check
 app.get('/api/health', (req, res) => {
@@ -82,4 +84,5 @@ async function startServer() {
 }
 
 startServer();
+
 

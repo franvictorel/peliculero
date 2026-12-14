@@ -279,6 +279,7 @@
 
         showState('details');
         window.PeliculeroReviews?.mount(movie);
+        window.PeliculeroDiary?.mount(movie);
     }
 
 

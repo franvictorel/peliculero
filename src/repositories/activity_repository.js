@@ -1,4 +1,5 @@
-﻿const { pool } = require('../config/database');
+﻿
+const { pool } = require('../config/database');
 
 
 // ========================================
@@ -12,7 +13,8 @@ async function createActivity(
         movieId = null,
         targetUserId = null,
         rating = null,
-        reviewId = null
+        reviewId = null,
+        viewingId = null
     },
     connection = pool
 ) {
@@ -24,16 +26,18 @@ async function createActivity(
             movie_id,
             target_user_id,
             rating,
-            review_id
+            review_id,
+            viewing_id
         )
-        VALUES (?, ?, ?, ?, ?, ?)`,
+        VALUES (?, ?, ?, ?, ?, ?, ?)`,
         [
             userId,
             activityType,
             movieId,
             targetUserId,
             rating,
-            reviewId
+            reviewId,
+            viewingId
         ]
     );
 
@@ -81,6 +85,17 @@ async function getFeed(
 
             um.personal_rating,
 
+            v.id AS viewing_id,
+
+            DATE_FORMAT(
+                v.viewed_at,
+                '%Y-%m-%d'
+            ) AS viewed_at,
+
+            v.rating AS viewing_rating,
+            v.is_rewatch,
+            v.updated_at AS viewing_updated_at,
+
             (
                 SELECT COUNT(*)
                 FROM review_likes rl
@@ -110,6 +125,9 @@ async function getFeed(
 
         LEFT JOIN reviews r
             ON r.id = ua.review_id
+
+        LEFT JOIN movie_viewings v
+            ON v.id = ua.viewing_id
 
         LEFT JOIN user_movies um
             ON um.user_id = r.user_id

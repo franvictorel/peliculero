@@ -1,4 +1,4 @@
-const { pool } = require('../config/database');
+﻿const { pool } = require('../config/database');
 const { createActivity } = require('./activity_repository');
 
 async function findProfileByUsername(username) {
@@ -32,12 +32,42 @@ async function getFavoriteMovies(userId, connection = pool) {
 }
 
 async function getRecentActivity(userId) {
-    const [rows] = await pool.execute(`SELECT m.tmdb_id, m.title, m.original_title, m.poster_path, m.release_year,
-        um.personal_rating, um.watched_at, um.updated_at FROM user_movies um INNER JOIN movies m ON um.movie_id = m.id
-        WHERE um.user_id = ? AND um.status = 'watched'
-        ORDER BY COALESCE(um.watched_at, um.created_at) DESC, m.id DESC LIMIT 10`, [userId]);
+    const [rows] = await pool.execute(`
+        WITH ranked_viewings AS (
+            SELECT
+                v.id,
+                v.movie_id,
+                v.viewed_at,
+                v.rating,
+                v.is_rewatch,
+                v.updated_at,
+                ROW_NUMBER() OVER (
+                    PARTITION BY v.movie_id
+                    ORDER BY v.viewed_at DESC, v.id DESC
+                ) AS row_num
+            FROM movie_viewings v
+            WHERE v.user_id = ?
+        )
+        SELECT
+            m.tmdb_id,
+            m.title,
+            m.original_title,
+            m.poster_path,
+            m.release_year,
+            rv.rating AS viewing_rating,
+            DATE_FORMAT(rv.viewed_at, '%Y-%m-%d') AS viewed_at,
+            rv.is_rewatch,
+            rv.updated_at
+        FROM ranked_viewings rv
+        INNER JOIN movies m ON rv.movie_id = m.id
+        WHERE rv.row_num = 1
+        ORDER BY rv.viewed_at DESC, rv.id DESC
+        LIMIT 10
+    `, [userId]);
+
     return rows;
 }
+
 
 async function replaceFavorites(userId, movies) {
     const connection = await pool.getConnection();
@@ -73,3 +103,4 @@ async function replaceFavorites(userId, movies) {
 }
 
 module.exports = { findProfileByUsername, updateProfile, getProfileStats, getFavoriteMovies, getRecentActivity, replaceFavorites };
+

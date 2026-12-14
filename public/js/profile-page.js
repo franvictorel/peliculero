@@ -1,4 +1,4 @@
-(() => {
+﻿(() => {
 
     // =========================
     // DOM ELEMENTS
@@ -258,7 +258,7 @@
 
         updatePermissions();
         renderFavorites();
-        renderActivity();
+        if (!diaryStarted) loadDiary(true);
     }
 
     function updatePermissions() {
@@ -333,7 +333,7 @@
         return poster;
     }
 
-    function createMovieCard(rawMovie, showActivity = false) {
+    function createMovieCard(rawMovie) {
 
         const movie = normalizeMovie(rawMovie);
 
@@ -343,6 +343,7 @@
         );
 
         card.href = `/movie.html?id=${movie.id}`;
+        card.title = movie.title;
 
         card.appendChild(createPoster(movie));
 
@@ -363,32 +364,6 @@
                     movie.year
                 )
             );
-        }
-
-        if (showActivity) {
-
-            if (rawMovie.personal_rating !== null &&
-                rawMovie.personal_rating !== undefined) {
-
-                card.appendChild(
-                    createElement(
-                        'p',
-                        'profile-movie-rating',
-                        `★ ${rawMovie.personal_rating}/10`
-                    )
-                );
-            }
-
-            if (rawMovie.watched_at) {
-
-                card.appendChild(
-                    createElement(
-                        'p',
-                        'profile-movie-date',
-                        formatDate(rawMovie.watched_at)
-                    )
-                );
-            }
         }
 
         return card;
@@ -455,24 +430,110 @@
         }
     }
 
-    function renderActivity() {
+    // PUBLIC DIARY — one row per viewing, not per movie.
+    let diaryStarted = false;
+    let diaryBusy = false;
+    let diaryPage = 0;
+    let diaryMore = false;
+    let diaryExpanded = false;
+    let diaryRows = [];
+    let diaryFailed = false;
 
+    function renderDiary() {
         const container = $('profile-activity');
-
         container.replaceChildren();
-
-        const activity = profileData.recentActivity;
-
-        $('profile-activity-empty').hidden =
-            activity.length > 0;
-
-        activity.forEach(movie => {
-
-            container.appendChild(
-                createMovieCard(movie, true)
-            );
-        });
+        let month = '';
+        let group;
+        const rows = diaryExpanded ? diaryRows : diaryRows.slice(0, 4);
+        container.classList.toggle('profile-diary-preview', !diaryExpanded);
+        for (const viewing of rows) {
+            const date = viewing.viewed_at;
+            if (!diaryExpanded) {
+                const card = createMovieCard({ ...viewing, title: viewing.movie_title });
+                const time = createElement('time', 'profile-movie-date', date.split('-').reverse().join('/'));
+                time.dateTime = date;
+                card.appendChild(time);
+                if (viewing.rating != null) card.appendChild(createElement('p', 'profile-movie-rating', `★ ${viewing.rating}/10`));
+                if (Number(viewing.is_rewatch)) card.appendChild(createElement('p', 'profile-movie-year', '↻ Revisionado'));
+                container.appendChild(card);
+                continue;
+            }
+            const key = date.slice(0, 7);
+            if (key !== month) {
+                month = key;
+                group = createElement('section', 'profile-diary-month');
+                const label = new Intl.DateTimeFormat('es-AR', {
+                    month: 'long', year: 'numeric', timeZone: 'UTC'
+                }).format(new Date(`${key}-01T00:00:00Z`));
+                group.appendChild(createElement('h3', 'profile-diary-heading', label));
+                container.appendChild(group);
+            }
+            const movie = normalizeMovie({ ...viewing, title: viewing.movie_title });
+            const row = createElement('div', 'profile-diary-row');
+            const day = createElement('time', 'profile-diary-day', date.slice(8, 10));
+            day.dateTime = date;
+            day.setAttribute('aria-label', date.split('-').reverse().join('/'));
+            const link = createElement('a', 'profile-diary-movie');
+            link.href = `/movie.html?id=${movie.id}`;
+            const info = createElement('div', 'profile-diary-info');
+            info.appendChild(createElement('h4', '', movie.title));
+            const details = [movie.year, Number(viewing.is_rewatch) ? '↻ Revisionado' : ''].filter(Boolean);
+            if (details.length) info.appendChild(createElement('p', 'profile-movie-year', details.join(' · ')));
+            if (viewing.rating != null) info.appendChild(createElement('p', 'profile-movie-rating', `★ ${viewing.rating}/10`));
+            link.append(createPoster(movie), info);
+            row.append(day, link);
+            group.appendChild(row);
+        }
+        $('profile-activity-empty').hidden = diaryBusy || diaryFailed || diaryRows.length > 0;
+        const more = $('profile-diary-more');
+        more.hidden = !diaryFailed && !diaryRows.length && !diaryMore;
+        more.disabled = diaryBusy;
+        more.textContent = diaryFailed ? 'Reintentar' : diaryExpanded ? (diaryMore ? 'Cargar más' : 'Volver al resumen ↑') : 'Ver diario completo →';
+        container.setAttribute('aria-busy', String(diaryBusy));
     }
+
+    async function loadDiary(reset = false) {
+        if (diaryBusy || !profileData) return;
+        diaryStarted = true;
+        if (reset) {
+            diaryRows = [];
+            diaryPage = 0;
+            diaryMore = false;
+            diaryExpanded = false;
+        }
+        diaryBusy = true;
+        diaryFailed = false;
+        showMessage('profile-diary-status', 'Cargando diario...');
+        renderDiary();
+        try {
+            const next = diaryPage + 1;
+            const response = await fetch(`/api/diary/user/${encodeURIComponent(profileData.profile.username)}?page=${next}`, { credentials: 'same-origin', cache: 'no-store' });
+            const data = await response.json();
+            if (!response.ok) throw new Error(data.message || 'No pudimos cargar el Diario.');
+            const unique = new Map(diaryRows.map(v => [String(v.id), v]));
+            for (const viewing of data.viewings) unique.set(String(viewing.id), viewing);
+            diaryRows = [...unique.values()];
+            diaryPage = next;
+            diaryMore = data.pagination.hasMore;
+            showMessage('profile-diary-status');
+        } catch (error) {
+            diaryFailed = true;
+            showMessage('profile-diary-status', error.message);
+        } finally {
+            diaryBusy = false;
+            renderDiary();
+        }
+    }
+
+    $('profile-diary-more').addEventListener('click', () => {
+        if (diaryBusy) return;
+        if (diaryFailed) { loadDiary(); return; }
+        if (!diaryExpanded) {
+            diaryExpanded = true;
+            renderDiary();
+        } else if (diaryMore) loadDiary();
+        else { diaryExpanded = false; renderDiary(); }
+    });
 
 
     // =========================
@@ -1099,9 +1160,6 @@
         const prefix = owner ? '' : `username=${encodeURIComponent(profileData.profile.username)}&`;
         $('profile-watched-link').href = `/library.html?${prefix}status=watched`;
         $('profile-watchlist-link').href = `/library.html?${prefix}status=watchlist`;
-        $('profile-library-link').href = $('profile-watched-link').href;
-        $('profile-library-link').hidden = false;
-        $('profile-library-link').textContent = owner ? 'Ver mi biblioteca →' : 'Ver biblioteca →';
     }
 
     function socialUrl(suffix) {
@@ -1203,3 +1261,5 @@
     loadProfile();
 
 })();
+
+
