@@ -1,4 +1,5 @@
-﻿const { pool } = require('../config/database');
+﻿const { upsertMovie } = require('./movie_repository');
+const { pool } = require('../config/database');
 const { createActivity } = require('./activity_repository');
 
 async function findProfileByUsername(username) {
@@ -85,9 +86,7 @@ async function replaceFavorites(userId, movies) {
         await connection.execute(`DELETE FROM user_favorites WHERE user_id = ?`, [userId]);
         for (let index = 0; index < movies.length; index++) {
             const movie = movies[index];
-            const [result] = await connection.execute(`INSERT INTO movies (tmdb_id, title, original_title, poster_path, release_year)
-                VALUES (?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE id = LAST_INSERT_ID(id)`,
-                [movie.id, movie.title, movie.originalTitle || null, movie.poster || null, movie.year || null]);
+            const result = { insertId: await upsertMovie(connection, movie) };
             await connection.execute(`INSERT INTO user_favorites (user_id, movie_id, position) VALUES (?, ?, ?)`, [userId, result.insertId, index + 1]);
         }
         const favorites = await getFavoriteMovies(userId, connection);
@@ -103,4 +102,5 @@ async function replaceFavorites(userId, movies) {
 }
 
 module.exports = { findProfileByUsername, updateProfile, getProfileStats, getFavoriteMovies, getRecentActivity, replaceFavorites };
+
 

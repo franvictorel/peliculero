@@ -1,3 +1,4 @@
+﻿const { upsertMovie } = require('./movie_repository');
 
 const { pool } = require('../config/database');
 const activityRepository = require('./activity_repository');
@@ -105,26 +106,7 @@ async function createViewing(
 
         // Insert or retrieve the movie
 
-        const [movieResult] = await connection.execute(
-            `INSERT INTO movies (
-                tmdb_id,
-                title,
-                original_title,
-                poster_path,
-                release_year
-            )
-            VALUES (?, ?, ?, ?, ?)
-
-            ON DUPLICATE KEY UPDATE
-                id = LAST_INSERT_ID(id)`,
-            [
-                movie.id,
-                movie.title,
-                movie.originalTitle || null,
-                movie.poster || null,
-                movie.year || null
-            ]
-        );
+        const movieResult = { insertId: await upsertMovie(connection, movie) };
 
         const movieId = movieResult.insertId;
 
@@ -414,3 +396,4 @@ module.exports = {
     updateViewing,
     deleteViewing
 };
+

@@ -1,3 +1,9 @@
+﻿const { getLocalizedMovie } = require('./localization_cache_service');
+const {
+    getLocalizedTitle,
+    getOriginalPoster
+} = require('./movie_localization_service');
+
 
 const BASE_URL = 'https://api.themoviedb.org/3';
 const IMAGE_URL = 'https://image.tmdb.org/t/p/w500';
@@ -56,12 +62,54 @@ async function getPopularMovies() {
         page: 1
     });
 
-    return data.results;
+    return localizeMovieResults(data.results || []);
 }
 
 // ========================================
 // SEARCH MOVIES
 // ========================================
+
+async function localizeMovieResults(results) {
+
+    const movies = [];
+
+    for (let i = 0; i < results.length; i += 5) {
+
+        const batch = results.slice(i, i + 5);
+
+        const localized = await Promise.all(
+            batch.map(async movie => {
+
+                try {
+
+                    const details = await getLocalizedMovie(
+                        movie.id,
+                        getMovieDetails
+                    );
+
+                    return {
+                        ...movie,
+                        title: details.title,
+                        poster_path: details.poster
+                            ? details.poster.replace(IMAGE_URL, '')
+                            : movie.poster_path
+                    };
+
+                } catch (error) {
+
+                    return {
+                        ...movie,
+                        title: getLocalizedTitle(movie)
+                    };
+                }
+            })
+        );
+
+        movies.push(...localized);
+    }
+
+    return movies;
+}
 
 async function searchMovies(query, page = 1) {
 
@@ -71,23 +119,19 @@ async function searchMovies(query, page = 1) {
         include_adult: false
     });
 
-    const movies = (data.results || []).map(movie => ({
+    const localized = await localizeMovieResults(
+        data.results || []
+    );
+
+    const movies = localized.map(movie => ({
         id: movie.id,
-
         title: movie.title,
-
         originalTitle: movie.original_title,
-
         overview: movie.overview,
-
         year: movie.release_date?.slice(0, 4) || null,
-
         rating: movie.vote_average,
-
         voteCount: movie.vote_count,
-
         genreIds: movie.genre_ids || [],
-
         poster: movie.poster_path
             ? `${IMAGE_URL}${movie.poster_path}`
             : null
@@ -100,11 +144,6 @@ async function searchMovies(query, page = 1) {
         totalResults: data.total_results
     };
 }
-
-// ========================================
-// DISCOVERY FILTERS
-// ========================================
-
 
 function buildFilters(filters, argentine = false) {
     const today = new Date().toISOString().slice(0, 10);
@@ -309,10 +348,12 @@ function extractMetadata(movie) {
 
 async function getMovieDetails(id) {
     const movie = await request(`/movie/${id}`, {
-        append_to_response: 'credits'
+        append_to_response: 'credits,images,translations,alternative_titles',
+        include_image_language: 'en,es,fr,it,ja,ko,de,ru,zh,pt,hi,null'
     });
 
     const metadata = extractMetadata(movie);
+    const posterPath = getOriginalPoster(movie);
 
     const productionCountries =
         movie.production_countries || [];
@@ -338,7 +379,7 @@ async function getMovieDetails(id) {
     return {
         id: movie.id,
 
-        title: movie.title,
+        title: getLocalizedTitle(movie),
 
         originalTitle: movie.original_title,
 
@@ -364,8 +405,8 @@ async function getMovieDetails(id) {
 
         directors,
 
-        poster: movie.poster_path
-            ? `${IMAGE_URL}${movie.poster_path}`
+        poster: posterPath
+            ? `${IMAGE_URL}${posterPath}`
             : null,
 
         isArgentine:
@@ -559,3 +600,4 @@ module.exports = {
     getRelatedMovies,
     discoverPersonalizedMovies
 };
+
