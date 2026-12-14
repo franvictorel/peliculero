@@ -235,10 +235,58 @@
         return section;
     }
 
+    function renderViewingActivity(a, info) {
+
+        if (a.viewing_rating != null) {
+            info.append(
+                el('p', 'feed-rating', `★ ${a.viewing_rating}/10`)
+            );
+        }
+
+        if (Number(a.is_rewatch) === 1) {
+            info.append(
+                el('span', 'feed-rewatch', '↻ Revisionado')
+            );
+        }
+
+        if (a.viewed_at) {
+
+            const date = new Date(`${a.viewed_at}T00:00:00Z`);
+
+            if (Number.isFinite(date.getTime())) {
+
+                const formatted = date.toLocaleDateString('es-AR', {
+                    day: 'numeric',
+                    month: 'long',
+                    year: 'numeric',
+                    timeZone: 'UTC'
+                });
+
+                const time = el(
+                    'time',
+                    'feed-viewing-date',
+                    `Vista el ${formatted}`
+                );
+
+                time.dateTime = a.viewed_at;
+
+                info.append(time);
+            }
+        }
+
+        info.append(
+            link(
+                'Ver diario del usuario →',
+                profileUrl(a.username),
+                'feed-diary-link'
+            )
+        );
+    }
+
     function activityCard(a) {
         const name=a.display_name||a.username, card=el('article','feed-card'), body=el('div','feed-body'), line=el('p');
         line.append(link(name,profileUrl(a.username)));
-        const messages={review_created:' publicó una reseña.',watchlist_added:' agregó una película a su watchlist.',movie_watched:' vio una película.',movie_rated:' calificó una película.',favorites_updated:' actualizó sus películas favoritas.',user_followed:' empezó a seguir a '};
+        const messages={movie_viewed:' registró una visualización.',review_created:' publicó una reseña.',watchlist_added:' agregó una película a su watchlist.',movie_watched:' vio una película.',movie_rated:' calificó una película.',favorites_updated:' actualizó sus películas favoritas.',user_followed:' empezó a seguir a '};
         line.append(document.createTextNode(messages[a.activity_type]||' realizó una actividad.'));
         if(a.activity_type==='user_followed' && a.target_username) line.append(link(a.target_display_name||a.target_username,profileUrl(a.target_username)),document.createTextNode('.'));
         if(a.activity_type==='favorites_updated') line.append(document.createTextNode(' '),link('Ver favoritas',profileUrl(a.username)));
@@ -248,7 +296,7 @@
             const url=`/movie.html?id=${encodeURIComponent(a.tmdb_id)}`, movie=el('div','feed-movie'), poster=link('Sin póster',url,'feed-poster');
             poster.setAttribute('aria-label',`Ver ${a.movie_title}`);
             if(a.poster_path){const img=el('img');img.alt='';img.loading='lazy';img.src=a.poster_path.startsWith('/')?`https://image.tmdb.org/t/p/w185${a.poster_path}`:a.poster_path;img.addEventListener('error',()=>{poster.textContent='Sin póster';},{once:true});poster.replaceChildren(img);}
-            const info=el('div','feed-movie-info');info.append(link(a.movie_title,url,'feed-link feed-movie-title'));if(a.release_year)info.append(el('p','feed-year',a.release_year));if(a.activity_type==='movie_rated' && a.rating!=null)info.append(el('p','feed-rating',`★ ${a.rating}/10`));if(a.activity_type==='review_created' && a.personal_rating!=null)info.append(el('p','feed-rating',`★ ${a.personal_rating}/10`));movie.append(poster,info);body.append(movie);
+            const info=el('div','feed-movie-info');info.append(link(a.movie_title,url,'feed-link feed-movie-title'));if(a.release_year)info.append(el('p','feed-year',a.release_year));if(a.activity_type==='movie_rated' && a.rating!=null)info.append(el('p','feed-rating',`★ ${a.rating}/10`));if(a.activity_type==='review_created' && a.personal_rating!=null)info.append(el('p','feed-rating',`★ ${a.personal_rating}/10`));if(a.activity_type==='movie_viewed' && a.viewing_id) renderViewingActivity(a,info);movie.append(poster,info);body.append(movie);
         }
         if (a.activity_type === 'review_created' && a.review_id) {
             body.append(renderReviewActivity(a));
@@ -281,5 +329,6 @@
     initialSearch();
     if(window.PeliculeroAuth.isAuthenticated() || !$('guest-navigation').hidden){sessionReady=true;loadFeed(true);}
 })();
+
 
 

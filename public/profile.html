@@ -163,14 +163,9 @@
                     <p id="profile-follow-message" class="profile-message" role="status" hidden></p>
                 </div>
             </section>
-            <section class="profile-stats" aria-label="Estadísticas">
-                <a id="profile-watched-link" class="profile-stat profile-stat-link"><strong id="profile-watched-count">0</strong><span>Películas vistas ↗</span></a>
-                <a id="profile-watchlist-link" class="profile-stat profile-stat-link"><strong id="profile-watchlist-count">0</strong><span>Watchlist ↗</span></a>
-                <div class="profile-stat"><strong id="profile-average-rating">—</strong><span>Calificación promedio</span></div>
-            </section>
             <!-- FAVORITE MOVIES -->
     
-            <section class="profile-section">
+            <section class="profile-section profile-top-favorites">
     
                 <div class="profile-section-heading">
     
@@ -194,8 +189,13 @@
             </section>
     
     
+            <section class="profile-stats" aria-label="Estadísticas">
+                <a id="profile-watched-link" class="profile-stat profile-stat-link"><strong id="profile-watched-count">0</strong><span>Películas vistas ↗</span></a>
+                <a id="profile-watchlist-link" class="profile-stat profile-stat-link"><strong id="profile-watchlist-count">0</strong><span>Watchlist ↗</span></a>
+                <div class="profile-stat"><strong id="profile-average-rating">—</strong><span>Calificación promedio</span></div>
+            </section>
             <nav class="profile-review-tabs" aria-label="Contenido del perfil">
-                <button type="button" id="profile-activity-tab" aria-pressed="true" aria-controls="profile-activity-panel">Actividad reciente</button>
+                <button type="button" id="profile-activity-tab" aria-pressed="true" aria-controls="profile-activity-panel">Diario</button>
                 <button type="button" id="profile-reviews-tab" aria-pressed="false" aria-controls="profile-reviews">Reseñas</button>
             </nav>
             <!-- RECENT ACTIVITY -->
@@ -209,22 +209,22 @@
                             DIARIO CINEMATOGRíFICO
                         </p>
     
-                        <h2>Vistas recientemente</h2>
+                        <h2>Diario</h2>
                     </div>
     
-                    <a href="/library.html?status=watched" id="profile-library-link" class="profile-text-link" hidden>
-                        Ver biblioteca →
-                    </a>
+                    
     
                 </div>
     
-                <div id="profile-activity" class="profile-activity">
+                <div id="profile-activity" class="profile-diary">
                 </div>
     
                 <p id="profile-activity-empty" class="profile-empty" hidden>
-                    Todavía no hay películas vistas.
+                    Todavía no hay visualizaciones registradas en el Diario.
                 </p>
     
+                <p id="profile-diary-status" class="profile-empty" role="status" hidden></p>
+                <button type="button" id="profile-diary-more" class="profile-button" hidden>Ver diario completo</button>
             </section>
             <section id="profile-reviews" class="reviews-section" aria-label="Reseñas del usuario" hidden></section>
     
