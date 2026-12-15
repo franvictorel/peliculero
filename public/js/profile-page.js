@@ -214,6 +214,36 @@
 
         const { profile, stats } = profileData;
 
+        const isPremium = profile.isPremium === true;
+        const avatar = $('profile-avatar');
+        const header = avatar.closest('.profile-header');
+
+        header.classList.toggle('is-premium', isPremium);
+
+        const previousCrown = header.querySelector('.profile-premium-crown');
+
+        if (previousCrown) {
+            previousCrown.remove();
+        }
+
+        if (isPremium) {
+            const crown = createElement('span', 'profile-premium-crown');
+
+            crown.title = 'Miembro de Peliculero+';
+            crown.setAttribute('role', 'img');
+            crown.setAttribute('aria-label', 'Miembro de Peliculero+');
+
+            crown.innerHTML = `
+                <svg viewBox="0 0 24 24" fill="currentColor"
+                    aria-hidden="true">
+                    <path d="M2 5l5 5 5-8 5 8 5-5-3 13H5L2 5z"/>
+                    <rect x="5" y="20" width="14" height="2" rx="1"/>
+                </svg>
+            `;
+
+            avatar.insertAdjacentElement('afterend', crown);
+        }
+
         const displayName =
             profile.display_name || profile.username;
 
@@ -1257,6 +1287,12 @@
     $('profile-following-button').addEventListener('click', () => openSocialList('following'));
     $('profile-social-close').addEventListener('click', () => socialModal.close());
     socialModal.addEventListener('close', () => { listVersion++; });
+
+    const avatarElement = $('profile-avatar');
+    const avatarWrapper = createElement('div', 'profile-avatar-wrapper');
+
+    avatarElement.before(avatarWrapper);
+    avatarWrapper.appendChild(avatarElement);
 
     loadProfile();
 

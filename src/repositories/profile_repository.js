@@ -3,14 +3,14 @@ const { pool } = require('../config/database');
 const { createActivity } = require('./activity_repository');
 
 async function findProfileByUsername(username) {
-    const [rows] = await pool.execute(`SELECT id, username, display_name, bio, avatar_url, created_at FROM users WHERE username = ?`, [username]);
+    const [rows] = await pool.execute(`SELECT id, username, display_name, bio, avatar_url, created_at, CASE WHEN premium_until > UTC_TIMESTAMP() THEN 1 ELSE 0 END AS isPremium FROM users WHERE username = ?`, [username]);
     return rows[0] || null;
 }
 
 async function updateProfile(userId, profile) {
     const { displayName, bio } = profile;
     await pool.execute(`UPDATE users SET display_name = ?, bio = ? WHERE id = ?`, [displayName, bio, userId]);
-    const [rows] = await pool.execute(`SELECT id, username, display_name, bio, avatar_url, created_at FROM users WHERE id = ?`, [userId]);
+    const [rows] = await pool.execute(`SELECT id, username, display_name, bio, avatar_url, created_at, CASE WHEN premium_until > UTC_TIMESTAMP() THEN 1 ELSE 0 END AS isPremium FROM users WHERE id = ?`, [userId]);
     return rows[0] || null;
 }
 

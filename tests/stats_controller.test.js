@@ -1,0 +1,8 @@
+const {test}=require('node:test');const assert=require('node:assert/strict');
+const p=require.resolve('../src/services/stats_service');const service={};require.cache[p]={id:p,filename:p,loaded:true,exports:service};
+const {getMyStats}=require('../src/controllers/stats_controller');
+function response(){return {headers:{},set(k,v){this.headers[k]=v;return this;},status(n){this.code=n;return this;},json(b){this.body=b;return this;}};}
+for(const query of [{period:'week'},{period:['all']},{timeZone:''},{timeZone:'Invalid/Zone'},{timeZone:['UTC']},{timeZone:'x'.repeat(101)}])test(`reject ${JSON.stringify(query)}`,async()=>{service.getPersonalStats=async()=>assert.fail('unexpected service call');const r=response();await getMyStats({user:{id:7},query},r);assert.equal(r.code,400);});
+test('defaults and authenticated owner only',async()=>{service.getPersonalStats=async(...args)=>{assert.deepEqual(args,[7,{period:'all',timeZone:'UTC'}]);return {diary:{}};};const r=response();await getMyStats({user:{id:7},query:{userId:99}},r);assert.equal(r.code,200);assert.equal(r.headers['Cache-Control'],'private, no-store');assert.deepEqual(r.body,{diary:{}});});
+test('valid filters',async()=>{service.getPersonalStats=async(id,options)=>{assert.equal(id,7);assert.deepEqual(options,{period:'month',timeZone:'America/Argentina/Buenos_Aires'});return {};};const r=response();await getMyStats({user:{id:7},query:{period:'month',timeZone:'America/Argentina/Buenos_Aires'}},r);assert.equal(r.code,200);});
+test('service failure',async()=>{service.getPersonalStats=async()=>{throw Error('secret');};const r=response();await getMyStats({user:{id:7},query:{}},r);assert.equal(r.code,500);assert.ok(!JSON.stringify(r.body).includes('secret'));});
