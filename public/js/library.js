@@ -1,4 +1,4 @@
-
+﻿
 (() => {
 
     const API_URL = '/api/library';
@@ -256,6 +256,12 @@
                 updateMoviePanels(movieId, null);
             }
 
+            window.dispatchEvent(
+                new CustomEvent('library:changed', {
+                    detail: { movieId }
+                })
+            );
+
         } catch (error) {
             if (version !== sessionVersion) {
                 return;
@@ -281,7 +287,230 @@
     // RENDER LIBRARY ACTIONS
     // ========================================
 
+    // ========================================
+    // QUICK LIBRARY ACTIONS
+    // ========================================
+
+    function renderQuickPanel(context) {
+
+        const { panel, state, movie } = context;
+
+        const watched = state?.status === 'watched';
+        const saved = state?.status === 'watchlist';
+        const rating = Number(state?.personal_rating) || 0;
+
+        const busy =
+            context.loading ||
+            pendingMovies.has(movie.id);
+
+        panel.replaceChildren();
+        panel.setAttribute('aria-busy', String(busy));
+
+        const actions = element('div', 'quick-actions');
+
+        const watchedButton = button(
+            `quick-action ${watched ? 'is-watched' : ''}`,
+            '',
+            () => {
+
+                if (watched) {
+
+                    if (
+                        rating &&
+                        !window.confirm(
+                            '¿Quitar la película de vistas y eliminar su calificación?'
+                        )
+                    ) {
+                        return;
+                    }
+
+                    performAction(context, 'DELETE');
+
+                } else {
+
+                    performAction(
+                        context, 'PUT', '',
+                        { status: 'watched' }
+                    );
+                }
+            }
+        );
+
+        watchedButton.innerHTML = `
+            <svg viewBox="0 0 24 24" fill="none"
+                 stroke="currentColor" stroke-width="1.7">
+                <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/>
+                <circle cx="12" cy="12" r="3"/>
+            </svg>
+        `;
+
+        watchedButton.title = watched
+            ? 'Desmarcar como vista'
+            : 'Marcar como vista';
+
+        watchedButton.setAttribute(
+            'aria-label', watchedButton.title
+        );
+
+        watchedButton.setAttribute(
+            'aria-pressed', String(watched)
+        );
+
+        watchedButton.disabled = busy;
+
+        const watchlistButton = button(
+            `quick-action ${saved ? 'is-saved' : ''}`,
+            '',
+            () => saved
+                ? performAction(context, 'DELETE')
+                : performAction(
+                    context, 'PUT', '',
+                    { status: 'watchlist' }
+                )
+        );
+
+        watchlistButton.innerHTML = `
+            <svg viewBox="0 0 24 24"
+                 fill="${saved ? 'currentColor' : 'none'}"
+                 stroke="currentColor" stroke-width="1.7">
+                <path d="M6 3h12v18l-6-4-6 4Z"/>
+            </svg>
+        `;
+
+        watchlistButton.title = saved
+            ? 'Quitar de watchlist'
+            : 'Agregar a watchlist';
+
+        watchlistButton.setAttribute(
+            'aria-label', watchlistButton.title
+        );
+
+        watchlistButton.setAttribute(
+            'aria-pressed', String(saved)
+        );
+
+        watchlistButton.disabled = busy || watched;
+
+        const ratingSelect = element(
+            'select', 'quick-rating'
+        );
+
+        ratingSelect.setAttribute(
+            'aria-label', 'Calificación personal'
+        );
+
+        ratingSelect.title = 'Calificar película';
+
+        const placeholder = element(
+            'option', '', '★ —'
+        );
+
+        placeholder.value = '';
+        ratingSelect.append(placeholder);
+
+        for (let value = 1; value <= 10; value++) {
+
+            const option = element(
+                'option', '', `★ ${value}/10`
+            );
+
+            option.value = String(value);
+            ratingSelect.append(option);
+        }
+
+        if (rating) {
+
+            const remove = element(
+                'option', '', 'Quitar nota'
+            );
+
+            remove.value = 'remove';
+            ratingSelect.append(remove);
+        }
+
+        ratingSelect.value = rating
+            ? String(rating)
+            : '';
+
+        ratingSelect.disabled = busy;
+
+        ratingSelect.addEventListener('change', () => {
+
+            const value = ratingSelect.value;
+
+            if (!requireAuthentication()) {
+                renderQuickPanel(context);
+                return;
+            }
+
+            if (value === 'remove') {
+
+                performAction(
+                    context, 'DELETE', '/rating'
+                );
+
+            } else if (value) {
+
+                performAction(
+                    context, 'PUT', '',
+                    { rating: Number(value) }
+                );
+
+            } else {
+
+                renderQuickPanel(context);
+            }
+        });
+
+        actions.append(
+            watchedButton,
+            watchlistButton,
+            ratingSelect
+        );
+
+        panel.append(actions);
+
+        if (context.message) {
+
+            const error = element(
+                'p', 'quick-error', context.message
+            );
+
+            error.setAttribute('role', 'alert');
+            panel.append(error);
+        }
+    }
+
+    function createQuickActions(movie, initialState = null) {
+
+        cleanPanels();
+
+        const panel = element(
+            'div', 'movie-quick-actions'
+        );
+
+        const context = {
+            movie,
+            panel,
+            state: initialState,
+            loading: false,
+            message: '',
+            requestId: 0,
+            compact: true
+        };
+
+        panels.set(panel, context);
+
+        renderPanel(context);
+
+        return panel;
+    }
+
     function renderPanel(context) {
+        if (context.compact) {
+            return renderQuickPanel(context);
+        }
+
         const { panel, state, movie } = context;
 
         const isSaved =
@@ -583,6 +812,7 @@
     // Public interface
     window.PeliculeroLibrary = {
         createActions,
+        createQuickActions,
         refreshMovie(movieId) {
             cleanPanels();
             for (const context of panels.values()) {
@@ -594,3 +824,4 @@
     };
 
 })();
+

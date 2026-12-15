@@ -220,6 +220,27 @@
     // MOVIE DETAILS
     // ========================================
 
+    function renderPeople(container, names, credits, role) {
+        container.replaceChildren();
+        if (!names?.length) {
+            container.textContent = 'Información no disponible.';
+            return;
+        }
+        names.forEach((name, index) => {
+            if (index) container.append(document.createTextNode(', '));
+            const matches = (credits || []).filter(person =>
+                person.role === role && person.name === name && isValidMovieId(String(person.id))
+            );
+            if (matches.length !== 1) {
+                container.append(document.createTextNode(name));
+                return;
+            }
+            const link = createElement('a', 'movie-person-link', name);
+            link.href = `/person.html?id=${matches[0].id}`;
+            container.append(link);
+        });
+    }
+
     function renderMovie(movie) {
 
         document.title = `${movie.title} | Peliculero`;
@@ -244,13 +265,8 @@
         elements.genres.hidden =
             !movie.genres?.length;
 
-        elements.directors.textContent =
-            movie.directors?.join(', ')
-            || 'Información no disponible.';
-
-        elements.cast.textContent =
-            movie.cast?.join(', ')
-            || 'Información no disponible.';
+        renderPeople(elements.directors, movie.directors, movie.metadata?.credits, 'director');
+        renderPeople(elements.cast, movie.cast, movie.metadata?.credits, 'actor');
 
         elements.overview.textContent =
             movie.overview
@@ -408,6 +424,9 @@
                 elements.back.textContent =
                     '← Volver a la biblioteca';
 
+            } else if (previousUrl.pathname === '/person.html') {
+                elements.back.href = previousUrl.pathname + previousUrl.search;
+                elements.back.textContent = '← Volver al artista';
             } else if (previousUrl.pathname === '/profile.html') {
                 elements.back.href = previousUrl.pathname + previousUrl.search;
                 elements.back.textContent = '← Volver al perfil';
