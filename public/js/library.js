@@ -1,7 +1,11 @@
-﻿
+
 (() => {
 
     const API_URL = '/api/library';
+    const diaryStyles = document.createElement('link');
+    diaryStyles.rel = 'stylesheet';
+    diaryStyles.href = '/css/quick-diary.css';
+    document.head.append(diaryStyles);
 
     const panels = new Map();
     const pendingMovies = new Set();
@@ -506,6 +510,100 @@
         return panel;
     }
 
+    // Shared quick diary registration for full library panels.
+    function openQuickDiary(context) {
+        if (!requireAuthentication()) return;
+        const existing = document.getElementById('movie-diary');
+        if (existing) {
+            existing.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            return;
+        }
+        if (document.getElementById('quick-diary-dialog')) return;
+        const { movie } = context;
+        const account = window.PeliculeroAuth.getUser()?.id;
+        const dialog = element('dialog', 'quick-diary-dialog');
+        dialog.id = 'quick-diary-dialog';
+        dialog.setAttribute('aria-labelledby', 'quick-diary-title');
+        const form = element('form', 'quick-diary-form');
+        const heading = element('h2', '', 'Registrar visualización');
+        heading.id = 'quick-diary-title';
+        const date = element('input', 'quick-diary-date');
+        date.type = 'date'; date.required = true; date.min = '1000-01-01';
+        const now = new Date();
+        date.max = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
+        date.value = date.max;
+        const dateLabel = element('label', '', 'Fecha de visualización');
+        dateLabel.append(date);
+        let rating = null, busy = false;
+        const ratingLabel = element('p', '', 'Sin calificación');
+        const stars = element('div', 'quick-diary-stars');
+        stars.setAttribute('role', 'group');
+        stars.setAttribute('aria-label', 'Calificación de esta visualización');
+        const personal = element('input'); personal.type = 'checkbox'; personal.checked = true;
+        const rewatch = element('input'); rewatch.type = 'checkbox';
+        rewatch.checked = context.state?.status === 'watched';
+        function check(input, text) {
+            const label = element('label', 'quick-diary-check');
+            label.append(input, document.createTextNode(text)); return label;
+        }
+        function paint() {
+            ratingLabel.textContent = rating ? `Calificación: ${rating}/10` : 'Sin calificación';
+            personal.disabled = busy || !rating;
+            [...stars.children].forEach((star, i) => {
+                star.classList.toggle('active', i < rating);
+                star.setAttribute('aria-pressed', String(i+1 === rating));
+            });
+        }
+        for (let n=1;n<=10;n++) {
+            const star = button('quick-diary-star', '★', () => { rating = rating === n ? null : n; paint(); });
+            star.setAttribute('aria-label', `${n} de 10`); stars.append(star);
+        }
+        const clear = button('library-text-button', 'Quitar nota', () => { rating = null; paint(); });
+        const status = element('p', 'quick-diary-status'); status.setAttribute('role', 'status');
+        const cancel = button('library-action', 'Cancelar', () => dialog.close());
+        const save = element('button', 'library-diary-button', 'Guardar visualización'); save.type = 'submit';
+        const actions = element('div', 'quick-diary-actions'); actions.append(cancel, save);
+        form.append(heading, element('p','quick-diary-movie',movie.title), dateLabel, ratingLabel, stars, clear,
+            check(rewatch,'Ya había visto esta película'), check(personal,'Actualizar mi calificación personal'), status, actions);
+        dialog.append(form); document.body.append(dialog); paint();
+        function lock(value) {
+            busy = value;
+            for (const control of form.querySelectorAll('input, button')) control.disabled = value;
+            paint(); save.textContent = value ? 'Guardando...' : 'Guardar visualización';
+        }
+        const authChanged = () => { if (!busy && window.PeliculeroAuth.getUser()?.id !== account) dialog.close(); };
+        document.addEventListener('auth:changed', authChanged);
+        dialog.addEventListener('cancel', event => { if (busy) event.preventDefault(); });
+        dialog.addEventListener('close', () => {
+            document.removeEventListener('auth:changed', authChanged); dialog.remove();
+        }, { once: true });
+        form.addEventListener('submit', async event => {
+            event.preventDefault();
+            if (busy || !form.reportValidity()) return;
+            if (window.PeliculeroAuth.getUser()?.id !== account) { dialog.close(); return; }
+            lock(true); status.textContent = '';
+            try {
+                const response = await fetch(`/api/diary/movie/${movie.id}`, {
+                    method:'POST', credentials:'same-origin', headers:{'Content-Type':'application/json'},
+                    body:JSON.stringify({ viewedAt:date.value, rating, isRewatch:rewatch.checked,
+                        updatePersonalRating:Boolean(rating && personal.checked),
+                        timeZone:Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC' })
+                });
+                const data = await response.json().catch(() => ({}));
+                if (!response.ok) {
+                    if (response.status === 401) {
+                        dialog.close(); await window.PeliculeroAuth.refreshSession(); window.PeliculeroAuth.openLogin(); return;
+                    }
+                    throw new Error(data.message || data.error || 'No pudimos registrar la visualización.');
+                }
+                dialog.close(); window.PeliculeroLibrary.refreshMovie(movie.id);
+            } catch (error) {
+                status.textContent = error.message;
+            } finally { lock(false); }
+        });
+        dialog.showModal(); date.focus();
+    }
+
     function renderPanel(context) {
         if (context.compact) {
             return renderQuickPanel(context);
@@ -601,6 +699,9 @@
             watchedButton
         );
 
+        const diaryButton = button('library-diary-button', '+ Registrar en mi diario', () => openQuickDiary(context));
+        diaryButton.disabled = busy;
+        panel.appendChild(diaryButton);
         panel.appendChild(actions);
 
         // ========================================
@@ -814,6 +915,7 @@
         createActions,
         createQuickActions,
         refreshMovie(movieId) {
+            window.dispatchEvent(new CustomEvent('library:changed', { detail: { movieId } }));
             cleanPanels();
             for (const context of panels.values()) {
                 if (Number(context.movie.id) === Number(movieId)) {
