@@ -1,5 +1,12 @@
-const express = require('express');
-const movieController = require('../controllers/movie_controller');
+﻿const express = require('express');
+
+const movieController = require(
+    '../controllers/movie_controller'
+);
+
+const communityRatingController = require(
+    '../controllers/community_rating_controller'
+);
 
 const { optionalAuthentication } = require(
     '../middlewares/auth_middleware'
@@ -26,6 +33,11 @@ router.get(
 router.get(
     '/details/:id',
     movieController.getMovieDetails
+);
+
+router.get(
+    '/:id/community-rating',
+    communityRatingController.getCommunityRating
 );
 
 module.exports = router;

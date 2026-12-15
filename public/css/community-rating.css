@@ -1,0 +1,22 @@
+.community-rating { margin: 20px 0; padding: 16px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); min-width: 0; max-width: 560px; }
+.community-rating .cr-heading { font: 600 12px Arial,sans-serif; letter-spacing: 1.2px; text-transform: uppercase; color: var(--accent); margin: 0 0 12px; }
+.cr-summary { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 24px; }
+.cr-score { display: grid; gap: 4px; }
+.cr-value { color: var(--accent); font-size: 28px; line-height: 1.1; }
+.cr-muted, .cr-detail { color: var(--muted); font-size: 12px; line-height: 1.5; }
+.cr-progress { flex: 1 1 160px; min-width: 0; }
+.cr-progress progress { display: block; width: 100%; height: 6px; margin-top: 6px; accent-color: var(--accent); border: 0; border-radius: 6px; overflow: hidden; background: var(--border); }
+.cr-progress progress::-webkit-progress-bar { background: var(--border); }
+.cr-progress progress::-webkit-progress-value { background: var(--accent); }
+.cr-progress progress::-moz-progress-bar { background: var(--accent); }
+.cr-chart { display: grid; grid-template-columns: repeat(10,minmax(0,1fr)); gap: 5px; margin-top: 14px; }
+.cr-column { display: grid; gap: 5px; min-width: 0; border: 0; padding: 2px; background: transparent; color: var(--muted); cursor: pointer; font: inherit; }
+.cr-track { display: flex; align-items: flex-end; height: 70px; border-bottom: 1px solid var(--border); }
+.cr-fill { display: block; width: 100%; min-height: 2px; background: var(--accent); border-radius: 3px 3px 0 0; }
+.cr-fill.cr-zero { background: var(--border); }
+.cr-column[aria-pressed=true] .cr-fill, .cr-column:hover .cr-fill { background: var(--text); }
+.cr-column[aria-pressed=true] .cr-label { color: var(--accent); font-weight: bold; }
+.cr-label { font-size: 11px; text-align: center; }
+.cr-detail { margin-top: 8px; min-height: 18px; }
+.cr-retry { margin-top: 8px; padding: 6px 12px; color: var(--accent); background: transparent; border: 1px solid var(--border); border-radius: 4px; cursor: pointer; }
+@media(max-width: 480px) { .community-rating { padding: 12px; } .cr-chart { gap: 2px; } .cr-track { height: 58px; } }
