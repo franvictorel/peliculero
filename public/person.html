@@ -1,0 +1,310 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Artista | Peliculero</title>
+
+    <link rel="stylesheet" href="/css/styles.css">
+    <link rel="stylesheet" href="/css/auth.css">
+    <link rel="stylesheet" href="/css/movie-search.css">
+
+    <script src="/js/auth.js" defer></script>
+    <script src="/js/movie-search.js" defer></script>
+    <link rel="stylesheet" href="/css/person-page.css">
+    <script src="/js/library.js" defer></script>
+    <script src="/js/person-page.js" defer></script>
+</head>
+
+<body>
+
+    <!-- HEADER -->
+
+    <header class="header">
+        <nav class="navbar">
+
+            <a href="/" class="logo">peliculero<span>.</span></a>
+
+            <div class="global-search" id="global-search">
+
+                <form id="global-search-form" class="global-search-form" role="search">
+
+                    <svg class="global-search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+
+                        <circle cx="11" cy="11" r="7"></circle>
+                        <path d="m16 16 5 5"></path>
+
+                    </svg>
+
+                    <input type="search" id="global-search-input" placeholder="Buscar películas..."
+                        aria-label="Buscar películas" aria-controls="global-search-results" aria-expanded="false"
+                        maxlength="150" autocomplete="off">
+
+                    <button type="button" id="global-search-clear" class="global-search-clear"
+                        aria-label="Limpiar búsqueda" hidden>
+                        ×
+                    </button>
+
+                </form>
+
+                <div id="global-search-results" class="global-search-results" aria-live="polite" hidden>
+                </div>
+
+            </div>
+
+            <a href="/recommendations.html" class="nav-community">
+            
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            
+                    <path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5Z" />
+            
+                </svg>
+            
+                <span>Para vos</span>
+            
+            </a>
+
+            <a href="/community.html" class="nav-community">
+            
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            
+                    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                    <circle cx="9" cy="7" r="4" />
+                    <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+                    <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+            
+                </svg>
+            
+                <span>Comunidad</span>
+            
+            </a>
+
+            <div id="auth-navigation" class="auth-navigation">
+
+                <div id="guest-navigation" class="guest-navigation" hidden>
+
+                    <button type="button" id="open-login" class="nav-login">
+                        Iniciar sesión
+                    </button>
+
+                    <button type="button" id="open-register" class="nav-register">
+                        Registrarse
+                    </button>
+
+                </div>
+
+                <div id="user-navigation" class="user-navigation" hidden>
+
+                    <button type="button" id="user-menu-toggle" class="user-menu-toggle" aria-expanded="false"
+                        aria-controls="user-menu">
+
+                        <span id="user-avatar" class="user-avatar"></span>
+
+                        <span id="nav-username"></span>
+
+                        <span class="user-chevron" aria-hidden="true">⌄</span>
+
+                    </button>
+
+                    <div id="user-menu" class="user-menu" hidden>
+
+                        <div class="user-menu-heading">
+
+                            <strong id="menu-username"></strong>
+                            <span id="menu-email"></span>
+
+                        </div>
+
+                        <button type="button" data-profile-link>
+                            Mi perfil
+                        </button>
+
+                        <button type="button" data-library-link="watchlist">
+                            Mi watchlist
+                        </button>
+
+                        <button type="button" data-library-link="watched">
+                            Películas vistas
+                        </button>
+
+                        <div class="user-menu-divider"></div>
+
+                        <button type="button" id="logout-button" class="logout-button">
+                            Cerrar sesión
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </nav>
+    </header>
+
+
+    <main class="person-page">
+        <a id="person-back" class="person-back" href="/">← Volver al inicio</a>
+        <p id="person-status" class="person-status" role="status">Cargando artista...</p>
+        <button id="person-retry" class="person-button" hidden>Intentar nuevamente</button>
+        <section id="person-details" hidden>
+            <div class="person-hero">
+                <div id="person-photo" class="person-photo"></div>
+                <div class="person-info">
+                    <p id="person-department" class="person-eyebrow"></p>
+                    <h1 id="person-name"></h1>
+                    <p id="person-dates" class="person-meta"></p>
+                    <p id="person-place" class="person-meta"></p>
+                    
+                    <p id="person-bio" class="person-bio"></p>
+                    <button id="person-expand" class="person-text-button" aria-expanded="false" hidden>Leer biografía completa</button>
+                    <a id="person-imdb" class="person-imdb" target="_blank" rel="noopener noreferrer" hidden>Ver en IMDb ↗</a>
+                </div>
+            </div>
+            <section class="person-filmography" aria-labelledby="filmography-title">
+                <h2 id="filmography-title">Filmografía</h2>
+                <div id="person-roles" class="person-roles" role="group" aria-label="Profesión"></div>
+                <section id="person-progress" class="person-progress" aria-label="Mi progreso" hidden>
+                    <div class="person-progress-stats">
+                        <span><strong id="progress-watched"></strong> Vistas</span>
+                        <span><strong id="progress-watchlist"></strong> Watchlist</span>
+                        <span><strong id="progress-remaining"></strong> Pendientes</span>
+                        <span><strong id="progress-percent"></strong> Completado</span>
+                    </div>
+                    <progress id="progress-bar" max="100" value="0" aria-label="Porcentaje completado"></progress>
+                    <p class="person-meta">Créditos cinematográficos estrenados del rol seleccionado.</p>
+                </section>
+                <div class="person-filters">
+                    <label id="person-filter-label" hidden>Mi biblioteca
+                        <select id="person-filter"><option value="all">Todas</option><option value="watched">Vistas</option><option value="unwatched">Pendientes</option><option value="watchlist">Watchlist</option></select>
+                    </label>
+                    <label>Ordenar por
+                        <select id="person-sort"><option value="relevance">Relevancia</option><option value="newest">Más recientes</option><option value="oldest">Más antiguas</option><option value="rating">Calificación TMDB</option></select>
+                    </label>
+                </div>
+                <p id="person-count" class="person-meta"></p>
+                <div id="person-grid" class="person-grid"></div>
+                <p id="film-status" class="person-status" role="status"></p>
+                <button id="person-more" class="person-button" hidden>Cargar más películas</button>
+            </section>
+        </section>
+    </main>
+    <!-- FOOTER -->
+
+    <footer class="footer">
+
+        <p>Hecho en Argentina, para amantes del cine.</p>
+
+        <p>
+            Información cinematográfica proporcionada por
+            <a href="https://www.themoviedb.org/" target="_blank" rel="noopener noreferrer">TMDB</a>.
+        </p>
+
+        <p>
+            This product uses the TMDB API but is not
+            endorsed or certified by TMDB.
+        </p>
+
+    </footer>
+
+
+    <!-- AUTHENTICATION MODAL -->
+
+    <dialog id="auth-modal" class="auth-modal" aria-labelledby="auth-title">
+
+        <div class="auth-modal-content">
+
+            <button type="button" id="close-auth-modal" class="close-auth-modal" aria-label="Cerrar ventana">
+                ×
+            </button>
+
+            <div class="auth-brand">
+                peliculero<span>.</span>
+            </div>
+
+            <h2 id="auth-title">Volvé a tu cine.</h2>
+
+            <p id="auth-subtitle" class="auth-subtitle">
+                Tu próxima película te está esperando.
+            </p>
+
+            <form id="auth-form">
+
+                <div id="username-field" class="auth-field" hidden>
+
+                    <label for="auth-username">
+                        Nombre de usuario
+                    </label>
+
+                    <input type="text" id="auth-username" name="username" placeholder="cinefilo" minlength="3"
+                        maxlength="30" pattern="[a-zA-Z0-9_]{3,30}" autocomplete="username" disabled>
+
+                </div>
+
+                <div class="auth-field">
+
+                    <label for="auth-email">
+                        Correo electrónico
+                    </label>
+
+                    <input type="email" id="auth-email" name="email" placeholder="tu@email.com" maxlength="254"
+                        autocomplete="email" required>
+
+                </div>
+
+                <div class="auth-field">
+
+                    <label for="auth-password">
+                        Contraseña
+                    </label>
+
+                    <div class="password-wrapper">
+
+                        <input type="password" id="auth-password" name="password" placeholder="Tu contraseña"
+                            autocomplete="current-password" required>
+
+                        <button type="button" id="toggle-password" class="toggle-password" aria-pressed="false">
+                            Ver
+                        </button>
+
+                    </div>
+
+                    <small id="password-hint" class="password-hint" hidden>
+                        Al menos 8 caracteres.
+                    </small>
+
+                </div>
+
+                <p id="auth-message" class="auth-message" role="status" aria-live="polite" hidden>
+                </p>
+
+                <button type="submit" id="auth-submit" class="auth-submit">
+                    Iniciar sesión
+                </button>
+
+            </form>
+
+            <div class="auth-switch">
+
+                <span id="auth-switch-text">
+                    ¿Todavía no tenés cuenta?
+                </span>
+
+                <button type="button" id="auth-switch-button">
+                    Registrate
+                </button>
+
+            </div>
+
+        </div>
+
+    </dialog>
+
+</body>
+
+</html>

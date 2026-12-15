@@ -1,0 +1,166 @@
+/* Artist profiles */
+.person-page { width:100%; max-width:1100px; margin:0 auto; padding:32px 24px 64px; flex:1; }
+.person-page [hidden] { display:none !important; }
+.person-back,.person-imdb,.person-text-button,.movie-person-link { color:var(--accent); text-decoration:none; }
+.person-back:hover,.person-imdb:hover,.person-text-button:hover,.movie-person-link:hover { text-decoration:underline; }
+.person-back { display:inline-block; margin-bottom:26px; font-size:13px; }
+.person-hero { display:grid; grid-template-columns:200px minmax(0,1fr); gap:36px; align-items:start; }
+.person-photo,.person-poster { aspect-ratio:2/3; background:var(--surface); border:1px solid var(--border); border-radius:5px; overflow:hidden; display:grid; place-items:center; color:var(--muted); font-size:12px; text-align:center; }
+.person-photo { border-color:#66543b; }
+.person-photo img,.person-poster img { width:100%; height:100%; object-fit:cover; display:block; }
+.person-eyebrow { color:var(--accent); font-size:11px; letter-spacing:2px; text-transform:uppercase; margin:4px 0 10px; }
+.person-info h1 { font:normal clamp(32px,5vw,54px)/1.1 Georgia,serif; margin-bottom:14px; overflow-wrap:anywhere; }
+.person-meta { color:var(--muted); font-size:13px; line-height:1.6; margin-bottom:6px; }
+.person-info h2,.person-filmography h2 { font:normal 25px Georgia,serif; margin:22px 0 12px; }
+.person-bio { font-size:14px; line-height:1.8; white-space:pre-line; overflow-wrap:anywhere; }
+.person-bio.collapsed { display:-webkit-box; -webkit-line-clamp:5; -webkit-box-orient:vertical; overflow:hidden; }
+.person-text-button { display:block; border:0; background:none; font:inherit; font-size:13px; cursor:pointer; margin-top:10px; }
+.person-imdb { display:inline-block; font-size:13px; margin-top:18px; }
+.person-filmography { border-top:1px solid var(--border); margin-top:36px; padding-top:8px; }
+.person-grid { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:24px 18px; margin:20px 0; }
+.person-card { color:var(--text); text-decoration:none; min-width:0; }
+.person-card:hover .person-poster { border-color:var(--accent); }
+.person-card h3 { font-size:14px; font-weight:normal; margin:9px 0 4px; overflow-wrap:anywhere; }
+.person-card p { font-size:12px; color:var(--muted); line-height:1.5; }
+.person-status { color:var(--muted); font-size:14px; padding:16px 0; }
+.person-button { display:block; margin:12px auto; padding:12px 24px; border:1px solid #66543b; border-radius:5px; background:transparent; color:var(--accent); cursor:pointer; }
+.person-button:hover:not(:disabled) { border-color:var(--accent); }
+@media(max-width:800px){.person-grid{grid-template-columns:repeat(4,minmax(0,1fr));}.person-hero{grid-template-columns:150px minmax(0,1fr);gap:24px;}}
+@media(max-width:560px){.person-page{padding:24px 18px 40px;}.person-hero{grid-template-columns:1fr;gap:20px;}.person-photo{width:140px;}.person-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px;}}
+
+/* Compact profile and filmography navigation */
+.person-hero{grid-template-columns:112px minmax(0,1fr);gap:22px;}
+.person-info h1{font-size:clamp(28px,4vw,42px);margin-bottom:8px;}
+.person-bio{font-size:12px;color:var(--muted);line-height:1.6;margin-top:8px;}
+.person-bio.collapsed{-webkit-line-clamp:3;}
+.person-imdb{margin-top:8px;}.person-text-button{margin-top:5px;font-size:12px;}
+.person-filmography{margin-top:24px;}.person-back{margin-bottom:18px;}
+.person-roles{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px;}
+.person-role{background:var(--surface);color:var(--muted);border:1px solid var(--border);border-radius:5px;padding:10px 15px;cursor:pointer;font-size:13px;}
+.person-role[aria-pressed="true"]{background:var(--accent);color:var(--background);border-color:var(--accent);font-weight:bold;}
+.person-role:hover{border-color:var(--accent);}
+@media(max-width:560px){.person-hero{grid-template-columns:85px minmax(0,1fr);gap:14px;}.person-photo{width:100%;}.person-role{padding:8px 10px;}}
+
+/* Personal filmography */
+.person-progress{border:1px solid var(--border);border-radius:6px;padding:14px 16px;margin:12px 0;background:var(--surface);}
+.person-progress-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;color:var(--muted);font-size:12px;}
+.person-progress-stats strong{display:block;color:var(--accent);font-size:21px;font-weight:normal;margin-bottom:4px;}
+.person-progress progress{display:block;width:100%;height:7px;margin:12px 0 8px;accent-color:var(--accent);border:0;border-radius:5px;overflow:hidden;background:var(--border);}
+.person-progress progress::-webkit-progress-bar{background:var(--border);}.person-progress progress::-webkit-progress-value{background:var(--accent);}
+.person-progress .person-meta{font-size:11px;margin:0;}
+.person-filters{display:flex;gap:12px;justify-content:flex-end;flex-wrap:wrap;margin:12px 0;}
+.person-filters label{font-size:12px;color:var(--muted);min-width:145px;}.person-filters select{display:block;padding:8px;margin-top:5px;font-size:13px;}
+.person-card .person-watched{color:#86b895;}.person-card .person-watchlist{color:var(--accent);}
+@media(max-width:560px){.person-progress-stats{grid-template-columns:repeat(2,minmax(0,1fr));}.person-filters label{flex:1;min-width:120px;}}
+
+/* Quick library actions */
+
+.person-card-link {
+    display: block;
+    color: inherit;
+    text-decoration: none;
+}
+
+.movie-quick-actions {
+    margin: 9px 0 6px;
+}
+
+.quick-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 5px;
+    padding: 5px 0;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+}
+
+.quick-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: 0;
+    color: var(--muted);
+    padding: 6px;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.quick-action svg {
+    width: 19px;
+    height: 19px;
+}
+
+.quick-action:hover:not(:disabled) {
+    color: var(--accent);
+    background: var(--surface);
+}
+
+.quick-action.is-watched {
+    color: #86b895;
+}
+
+.quick-action.is-saved {
+    color: var(--accent);
+}
+
+.quick-action:disabled {
+    cursor: default;
+}
+
+.quick-actions button:disabled:not(.is-watched):not(.is-saved) {
+    opacity: 0.4;
+}
+
+.quick-rating {
+    min-width: 0;
+    max-width: 90px;
+    background: var(--surface);
+    color: var(--accent);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    font-size: 12px;
+    padding: 5px 3px;
+    cursor: pointer;
+}
+
+.quick-rating option {
+    background: var(--surface);
+    color: var(--text);
+}
+
+.quick-action:focus-visible,
+.quick-rating:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+.movie-quick-actions[aria-busy="true"] {
+    opacity: 0.6;
+}
+
+.person-card .quick-error {
+    color: #df9090;
+    font-size: 11px;
+    margin-top: 6px;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 560px) {
+
+    .quick-action {
+        padding: 5px;
+    }
+
+    .quick-action svg {
+        width: 17px;
+        height: 17px;
+    }
+
+    .quick-rating {
+        max-width: 78px;
+        font-size: 11px;
+    }
+}
+

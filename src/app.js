@@ -18,6 +18,7 @@ const recommendationRoutes = require(
 );
 const reviewRoutes = require('./routes/review_routes');
 const diaryRoutes = require('./routes/diary_routes');
+const personRoutes = require('./routes/person_routes');
 
 // Middlewares
 app.use(express.json());
@@ -33,6 +34,7 @@ app.use('/api/recommendations', recommendationRoutes);
 app.use('/api/movies', movieRoutes);
 app.use('/api/reviews', reviewRoutes);
 app.use('/api/diary', diaryRoutes);
+app.use('/api/people', personRoutes);
 
 // Health check
 app.get('/api/health', (req, res) => {
@@ -84,5 +86,6 @@ async function startServer() {
 }
 
 startServer();
+
 
 
