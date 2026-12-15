@@ -1,4 +1,4 @@
-const profileRepository = require('../repositories/profile_repository');
+﻿const profileRepository = require('../repositories/profile_repository');
 
 const tmdbService = require('../services/tmdb_service');
 const metadataService = require('../services/metadata_service');
@@ -35,6 +35,7 @@ function isValidTmdbId(id) {
 // ========================================
 
 async function getProfile(req, res) {
+    res.set('Cache-Control', 'no-store');
 
     try {
 
@@ -76,7 +77,7 @@ async function getProfile(req, res) {
             ]);
 
         return res.status(200).json({
-            profile,
+            profile: { ...profile, isPremium: Number(profile.isPremium) === 1 },
             stats,
             favorites,
             recentActivity
@@ -101,6 +102,7 @@ async function getProfile(req, res) {
 // ========================================
 
 async function updateProfile(req, res) {
+    res.set('Cache-Control', 'private, no-store');
 
     try {
 
@@ -156,7 +158,7 @@ async function updateProfile(req, res) {
 
         return res.status(200).json({
             message: 'Perfil actualizado correctamente.',
-            profile
+            profile: { ...profile, isPremium: Number(profile.isPremium) === 1 }
         });
 
     } catch (error) {

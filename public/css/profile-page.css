@@ -945,3 +945,55 @@ button.profile-empty-favorite:hover {
     }
 }
 
+
+/* ========================================
+   PELICULERO+ PROFILE IDENTITY
+======================================== */
+
+.profile-header.is-premium #profile-display-name {
+    color: #d9b778;
+}
+
+.profile-header.is-premium .profile-avatar {
+    border: 2px solid #c5a16a;
+    box-shadow: 0 0 0 4px rgba(197, 161, 106, 0.10);
+}
+
+.profile-premium-crown {
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    width: 32px;
+    height: 32px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    color: #d9b778;
+    background: #242424;
+    border: 1px solid #c5a16a;
+    border-radius: 50%;
+
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+    transform: rotate(12deg);
+    z-index: 2;
+}
+
+.profile-premium-crown svg {
+    width: 18px;
+    height: 18px;
+}
+
+
+.profile-avatar-wrapper {
+    position: relative;
+    width: fit-content;
+    flex-shrink: 0;
+    justify-self: center;
+}
+
+.profile-avatar-wrapper .profile-avatar {
+    margin: 0;
+}
+

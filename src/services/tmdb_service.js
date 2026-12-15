@@ -353,6 +353,37 @@ async function getMovieDetails(id) {
     });
 
     const metadata = extractMetadata(movie);
+    const extendedMetadata = {
+        runtimeMinutes:
+            Number.isInteger(movie.runtime)
+                && movie.runtime > 0
+                && movie.runtime <= 65535
+                ? movie.runtime
+                : null,
+
+        originalLanguage:
+            typeof movie.original_language === 'string'
+                && /^[a-z]{2,3}$/i.test(movie.original_language)
+                ? movie.original_language.toLowerCase()
+                : null,
+
+        countries: [...new Map(
+            (movie.production_countries || [])
+                .filter(country =>
+                    typeof country.iso_3166_1 === 'string'
+                    && /^[A-Z]{2}$/.test(country.iso_3166_1)
+                )
+                .map(country => [
+                    country.iso_3166_1,
+                    {
+                        code: country.iso_3166_1,
+                        name: countryNames.of(country.iso_3166_1)
+                            || country.name
+                            || country.iso_3166_1
+                    }
+                ])
+        ).values()]
+    };
     const posterPath = getOriginalPoster(movie);
 
     const productionCountries =
@@ -400,6 +431,8 @@ async function getMovieDetails(id) {
         countries,
 
         metadata,
+
+        extendedMetadata,
 
         cast,
 

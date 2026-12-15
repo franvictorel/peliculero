@@ -1,4 +1,4 @@
-const { pool } = require('../config/database');
+﻿const { pool } = require('../config/database');
 
 
 // ========================================
@@ -14,6 +14,7 @@ async function getPendingMovies(limit = 50) {
             title
          FROM movies
          WHERE metadata_updated_at IS NULL
+            OR extended_metadata_updated_at IS NULL
          ORDER BY id ASC
          LIMIT ?`,
         [limit]
@@ -33,7 +34,8 @@ async function getMetadataStatus(tmdbId) {
         `SELECT
             id,
             tmdb_id,
-            metadata_updated_at
+            metadata_updated_at,
+            extended_metadata_updated_at
          FROM movies
          WHERE tmdb_id = ?`,
         [tmdbId]
